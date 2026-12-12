@@ -1,0 +1,18 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DB_PATH: /data/conversations.db
+    volumes: [ "api-data:/data" ]
+    ports: [ "8000:8000" ]
+  n8n:
+    image: n8nio/n8n
+    env_file: .env
+    environment:
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+    ports: [ "5678:5678" ]
+    volumes: [ "n8n-data:/home/node/.n8n" ]
+volumes:
+  api-data:
+  n8n-data:

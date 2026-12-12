@@ -1,0 +1,137 @@
+{
+  "name": "Arabic WhatsApp assistant v1 (n8n + engine API)",
+  "nodes": [
+    {
+      "parameters": { "path": "whatsapp", "responseMode": "responseNode", "options": {} },
+      "id": "b2f0c0de-0001-4000-8000-000000000001",
+      "name": "Webhook verify (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "b2f0c0de-0001-4000-8000-0000000000b1"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.verify_token'] === $env.WHATSAPP_VERIFY_TOKEN ? $json.query['hub.challenge'] : 'forbidden' }}",
+        "options": {}
+      },
+      "id": "b2f0c0de-0002-4000-8000-000000000002",
+      "name": "Return challenge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [220, 0]
+    },
+    {
+      "parameters": { "httpMethod": "POST", "path": "whatsapp", "options": {} },
+      "id": "b2f0c0de-0003-4000-8000-000000000003",
+      "name": "Webhook message (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 240],
+      "webhookId": "b2f0c0de-0003-4000-8000-0000000000b3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = [];\nfor (const entry of $json.body?.entry ?? []) {\n  for (const ch of entry.changes ?? []) {\n    for (const m of ch.value?.messages ?? []) {\n      if (m.type === 'text') out.push({ json: { from: m.from, text: m.text.body, id: m.id } });\n    }\n  }\n}\nreturn out;"
+      },
+      "id": "b2f0c0de-0004-4000-8000-000000000004",
+      "name": "Parse message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ENGINE_URL }}/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ user_id: $json.from, text: $json.text }) }}",
+        "options": {}
+      },
+      "id": "b2f0c0de-0005-4000-8000-000000000005",
+      "name": "Ask the engine (FAQ, booking, orders, handoff)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "Authorization", "value": "=Bearer {{ $env.WHATSAPP_TOKEN }}" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $('Parse message').item.json.from, type: 'text', text: { body: $json.reply } }) }}",
+        "options": {}
+      },
+      "id": "b2f0c0de-0006-4000-8000-000000000006",
+      "name": "Send WhatsApp reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 160]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "c0nd0002-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.handoff }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2f0c0de-0007-4000-8000-000000000007",
+      "name": "Needs a human?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [660, 360]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.HANDOFF_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ customer: $('Parse message').item.json.from, message: $('Parse message').item.json.text, reason: $json.intent }) }}",
+        "options": {}
+      },
+      "id": "b2f0c0de-0008-4000-8000-000000000008",
+      "name": "Notify staff (Slack/Telegram/email webhook)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, 340]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{ { ok: true } }}", "options": {} },
+      "id": "b2f0c0de-0009-4000-8000-000000000009",
+      "name": "ACK to WhatsApp",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [220, 440]
+    }
+  ],
+  "connections": {
+    "Webhook verify (GET)": { "main": [[{ "node": "Return challenge", "type": "main", "index": 0 }]] },
+    "Webhook message (POST)": { "main": [[
+      { "node": "Parse message", "type": "main", "index": 0 },
+      { "node": "ACK to WhatsApp", "type": "main", "index": 0 }
+    ]] },
+    "Parse message": { "main": [[{ "node": "Ask the engine (FAQ, booking, orders, handoff)", "type": "main", "index": 0 }]] },
+    "Ask the engine (FAQ, booking, orders, handoff)": { "main": [[
+      { "node": "Send WhatsApp reply", "type": "main", "index": 0 },
+      { "node": "Needs a human?", "type": "main", "index": 0 }
+    ]] },
+    "Needs a human?": { "main": [[{ "node": "Notify staff (Slack/Telegram/email webhook)", "type": "main", "index": 0 }], []] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

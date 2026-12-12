@@ -1,0 +1,100 @@
+{"q": "لو سمحت الساعة كم تقفلون؟", "expected": "faq:hours"}
+{"q": "انتو فاتحين الحين؟ ايش ساعات العمل عندكم", "expected": "faq:hours"}
+{"q": "يوم الجمعة عندكم دوام؟", "expected": "faq:friday"}
+{"q": "اقدر اجي الجمعه؟", "expected": "faq:friday"}
+{"q": "ممكن العنوان بالضبط", "expected": "faq:location"}
+{"q": "وين مكان العياده بالضبط؟", "expected": "faq:location"}
+{"q": "في مواقف للسيارات عندكم؟", "expected": "faq:parking"}
+{"q": "المواقف متوفرة ولا لا", "expected": "faq:parking"}
+{"q": "بكم الاستشاره عند الدكتورة؟", "expected": "faq:consult_price"}
+{"q": "سعر الكشف كم لو سمحت", "expected": "faq:consult_price"}
+{"q": "بكم تنظيف البشرة العميق", "expected": "faq:cleaning_price"}
+{"q": "سعر جلسة الهيدرافيشل", "expected": "faq:cleaning_price"}
+{"q": "جلسة ليزر الجسم كامل بكم", "expected": "faq:laser_price"}
+{"q": "كم تكلفة ليزر ازالة الشعر", "expected": "faq:laser_price"}
+{"q": "عندكم عرض على الليزر هالشهر؟", "expected": "faq:packages"}
+{"q": "فيه باقات توفير؟", "expected": "faq:packages"}
+{"q": "ايش الخدمات اللي عندكم", "expected": "faq:services"}
+{"q": "وش الخدمات اللي تقدمونها بالعيادة", "expected": "faq:services"}
+{"q": "مين الدكاترة اللي عندكم؟", "expected": "faq:doctors"}
+{"q": "الأطباء عندكم مين", "expected": "faq:doctors"}
+{"q": "ابي اخصائية بنت مو رجال", "expected": "faq:female_staff"}
+{"q": "فيه طاقم نسائي؟", "expected": "faq:female_staff"}
+{"q": "عندي حبوب كثير في وجهي تعالجونها؟", "expected": "faq:acne"}
+{"q": "علاج حب الشباب موجود؟", "expected": "faq:acne"}
+{"q": "عندي كلف في الخدود وش الحل", "expected": "faq:pigmentation"}
+{"q": "تعالجون التصبغات؟", "expected": "faq:pigmentation"}
+{"q": "كم جلسه احتاج عشان الشعر يروح بالليزر", "expected": "faq:laser_sessions"}
+{"q": "عدد جلسات الليزر كم تقريبا", "expected": "faq:laser_sessions"}
+{"q": "الليزر يألم؟", "expected": "faq:laser_pain"}
+{"q": "خايفة الليزر يكون مؤلم", "expected": "faq:laser_pain"}
+{"q": "بعد جلسة الليزر وش المفروض اسوي", "expected": "faq:aftercare"}
+{"q": "تعليمات العناية بعد الجلسة", "expected": "faq:aftercare"}
+{"q": "انا حامل هل اقدر اسوي جلسات؟", "expected": "faq:pregnancy"}
+{"q": "الحامل تسوي ليزر عادي؟", "expected": "faq:pregnancy"}
+{"q": "تقبلون الدفع بالبطاقة؟", "expected": "faq:payment_methods"}
+{"q": "طرق الدفع المتاحة ايش", "expected": "faq:payment_methods"}
+{"q": "عندكم تقسيط بتابي؟", "expected": "faq:installments"}
+{"q": "اقدر اقسط المبلغ", "expected": "faq:installments"}
+{"q": "اذا الغيت الموعد ينخصم علي شي؟", "expected": "faq:cancel_policy"}
+{"q": "كيف اأجل موعدي", "expected": "faq:cancel_policy"}
+{"q": "لازم عربون عشان احجز ليزر؟", "expected": "faq:deposit"}
+{"q": "كم العربون", "expected": "faq:deposit"}
+{"q": "لو تأخرت ربع ساعة عن الموعد", "expected": "faq:late"}
+{"q": "وش يصير لو وصلت متأخر", "expected": "faq:late"}
+{"q": "التوصيل للرياض ياخذ كم يوم", "expected": "faq:shipping_time"}
+{"q": "كم يوم يوصل الطلب للمدن الثانية", "expected": "faq:shipping_time"}
+{"q": "رسوم التوصيل كم", "expected": "faq:shipping_cost"}
+{"q": "الشحن مجاني ولا بفلوس", "expected": "faq:shipping_cost"}
+{"q": "اقدر ارجع المنتج اذا ما عجبني", "expected": "faq:returns"}
+{"q": "سياسة الاستبدال والاسترجاع عندكم", "expected": "faq:returns"}
+{"q": "متى ترجع فلوسي بعد ما ارجعت المنتج", "expected": "faq:refund_time"}
+{"q": "استرداد المبلغ ياخذ كم", "expected": "faq:refund_time"}
+{"q": "ايش المنتجات اللي في متجركم", "expected": "faq:products"}
+{"q": "وش تبيعون اونلاين", "expected": "faq:products"}
+{"q": "عندكم واقي شمس زين للبشرة الدهنية؟", "expected": "faq:sunscreen"}
+{"q": "سعر الصن بلوك", "expected": "faq:sunscreen"}
+{"q": "المنتجات حقتكم اصلية؟", "expected": "faq:authentic"}
+{"q": "اخاف تكون المنتجات مقلدة", "expected": "faq:authentic"}
+{"q": "كيف اتواصل معكم بالتلفون", "expected": "faq:contact"}
+{"q": "عطني رقم العيادة", "expected": "faq:contact"}
+{"q": "ابي احجز موعد", "expected": "booking"}
+{"q": "ابغى موعد ليزر يوم الاحد", "expected": "booking"}
+{"q": "ممكن موعد استشارة بكره", "expected": "booking"}
+{"q": "ودي احجز تنظيف بشرة", "expected": "booking"}
+{"q": "احجز لي هيدرافيشل الخميس الساعة 5", "expected": "booking"}
+{"q": "اريد موعد مع الدكتورة", "expected": "booking"}
+{"q": "عايزة احجز جلسة", "expected": "booking"}
+{"q": "ابي حجز موعد للتقشير", "expected": "booking"}
+{"q": "نبي موعد لاثنين ليزر", "expected": "booking"}
+{"q": "احتاج موعد ضروري اليوم", "expected": "booking"}
+{"q": "حجز موعد جديد لو سمحت", "expected": "booking"}
+{"q": "هل فيه موعد فاضي السبت؟", "expected": "booking"}
+{"q": "ابي اسجل موعد كشف", "expected": "booking"}
+{"q": "متى اقرب موعد متاح عندكم", "expected": "booking"}
+{"q": "بدي موعد للكلف", "expected": "booking"}
+{"q": "وين طلبي؟ رقمه 10045", "expected": "order"}
+{"q": "حالة الطلب 10046", "expected": "order"}
+{"q": "ابي اتتبع شحنتي", "expected": "order"}
+{"q": "طلبي ما وصل لين الحين", "expected": "order"}
+{"q": "#10047", "expected": "order"}
+{"q": "رقم الطلب 10048 وش صار عليه", "expected": "order"}
+{"q": "الاوردر حقي متى يوصل", "expected": "order"}
+{"q": "اوردر رقم 99999", "expected": "order"}
+{"q": "طلبت واقي شمس امس متى يوصلني", "expected": "order"}
+{"q": "ابي اعرف وين وصلت طلبيتي", "expected": "order"}
+{"q": "ابي اكلم موظف", "expected": "handoff"}
+{"q": "عندي شكوى على الاخصائية", "expected": "handoff"}
+{"q": "ابغى اتكلم مع انسان مو بوت", "expected": "handoff"}
+{"q": "ممكن احد يتصل علي", "expected": "handoff"}
+{"q": "ابي المدير", "expected": "handoff"}
+{"q": "بعد الليزر صار عندي احمرار قوي وحرقان", "expected": "handoff"}
+{"q": "وجهي متورم من التقشير امس", "expected": "handoff"}
+{"q": "طلع عندي حساسية من الغسول", "expected": "handoff"}
+{"q": "البشرة صار فيها التهاب بعد الجلسة", "expected": "handoff"}
+{"q": "تسوون فيلر وبوتوكس؟", "expected": "handoff"}
+{"q": "عندكم زراعة شعر؟", "expected": "handoff"}
+{"q": "تقبلون تأمين بوبا؟", "expected": "handoff"}
+{"q": "فيه وظائف شاغرة عندكم", "expected": "handoff"}
+{"q": "ابي فاتورة ضريبية لطلبي القديم", "expected": "handoff"}
+{"q": "كم درجة الحرارة اليوم", "expected": "handoff"}

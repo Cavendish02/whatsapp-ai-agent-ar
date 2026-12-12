@@ -1,0 +1,161 @@
+{
+  "name": "Arabic WhatsApp assistant (v0.1)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "whatsapp",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1f0c0de-0001-4000-8000-000000000001",
+      "name": "Webhook verify (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "a1f0c0de-0001-4000-8000-0000000000a1"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.verify_token'] === $env.WHATSAPP_VERIFY_TOKEN ? $json.query['hub.challenge'] : 'forbidden' }}",
+        "options": {}
+      },
+      "id": "a1f0c0de-0002-4000-8000-000000000002",
+      "name": "Return challenge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp",
+        "options": {}
+      },
+      "id": "a1f0c0de-0003-4000-8000-000000000003",
+      "name": "Webhook message (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 240],
+      "webhookId": "a1f0c0de-0003-4000-8000-0000000000a3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pull text messages out of the WhatsApp Cloud API payload\nconst out = [];\nfor (const entry of $json.body?.entry ?? []) {\n  for (const ch of entry.changes ?? []) {\n    for (const m of ch.value?.messages ?? []) {\n      if (m.type === 'text') out.push({ json: { from: m.from, text: m.text.body } });\n    }\n  }\n}\nreturn out;"
+      },
+      "id": "a1f0c0de-0004-4000-8000-000000000004",
+      "name": "Parse message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 240]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.FAQ_URL }}",
+        "options": {}
+      },
+      "id": "a1f0c0de-0005-4000-8000-000000000005",
+      "name": "Load FAQ (edit this file to change answers)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 240]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Same decision order as the Python engine: handoff > order > booking > FAQ > low-confidence handoff\nconst msg = $('Parse message').item.json;\nconst faqs = $('Load FAQ (edit this file to change answers)').first().json.faqs;\nconst THRESHOLD = 0.35; // NOTE: not calibrated for this similarity function yet\n\nconst norm = s => s.toLowerCase().replace(/[\\u064B-\\u0652\\u0670\\u0640]/g, '')\n  .replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')\n  .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))\n  .replace(/[^\\p{L}\\p{N}\\s#]/gu, ' ').replace(/\\s+/g, ' ').trim();\nconst grams = s => { const g = new Set(); for (const w of s.split(' ')) { const p = ` ${w} `; for (let i = 0; i < p.length - 2; i++) g.add(p.slice(i, i + 3)); } return g; };\nconst dice = (a, b) => { let n = 0; for (const x of a) if (b.has(x)) n++; return (2 * n) / (a.size + b.size || 1); };\n\nconst t = norm(msg.text);\nconst HANDOFF = /موظف|انسان|بشري|مدير|شكوي|اشتكي|مندوب|حساسيه|احمرار|حرق|التهاب|تورم/;\nconst ORDER_KW = /طلبي|طلب رقم|رقم الطلب|حاله الطلب|اوردر|شحنتي|تتبع/;\nconst BOOK = /احجز|حجز موعد|اقرب موعد|(ابي|ابغي|ابغا|اريد|ودي|احتاج|ممكن|عايز|بدي) موعد/;\nconst MOCK_ORDERS = { '10045': 'تم الشحن', '10046': 'قيد التجهيز', '10047': 'تم التوصيل', '10048': 'ملغي' };\nconst HANDOFF_MSG = 'سؤالك يحتاج موظف من فريقنا. حوّلت محادثتك لهم وبيردون عليك هنا في أقرب وقت.';\n\nlet reply, intent, handoff = false;\nconst num = (t.match(/\\b(\\d{5})\\b/) || [])[1];\nif (HANDOFF.test(t)) { reply = HANDOFF_MSG; intent = 'handoff'; handoff = true; }\nelse if (ORDER_KW.test(t) || (num && t.split(' ').length <= 2)) {\n  intent = 'order_status';\n  reply = !num ? 'عطني رقم الطلب (5 أرقام) وأشيّك لك عليه.'\n    : MOCK_ORDERS[num] ? `طلبك رقم ${num}: ${MOCK_ORDERS[num]}.` : `ما لقيت طلب برقم ${num}.`;\n}\nelse if (BOOK.test(t) && !/الغي|الغاء|اجل|عربون/.test(t)) {\n  intent = 'booking';\n  reply = 'حياك! أرسل لي في رسالة وحدة: الخدمة، واليوم، والساعة، والاسم. وبيأكد لك الفريق الموعد.';\n  handoff = true; // v0.1 in n8n: booking request is passed to staff (multi-turn booking lives in the Python version)\n}\nelse {\n  const q = grams(t); let best = null, score = 0;\n  for (const f of faqs) for (const s of [f.question, ...(f.variants || [])]) {\n    const d = dice(q, grams(norm(s))); if (d > score) { score = d; best = f; }\n  }\n  if (best && score >= THRESHOLD) { reply = best.answer; intent = 'faq:' + best.id; }\n  else { reply = HANDOFF_MSG; intent = 'handoff_low_confidence'; handoff = true; }\n}\nreturn { json: { ...msg, reply, intent, handoff } };"
+      },
+      "id": "a1f0c0de-0006-4000-8000-000000000006",
+      "name": "Decide reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{ $env.WHATSAPP_TOKEN }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $json.from, type: 'text', text: { body: $json.reply } }) }}",
+        "options": {}
+      },
+      "id": "a1f0c0de-0007-4000-8000-000000000007",
+      "name": "Send WhatsApp reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, 160]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "c0nd0001-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.handoff }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1f0c0de-0008-4000-8000-000000000008",
+      "name": "Needs a human?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [880, 360]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.HANDOFF_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ customer: $json.from, message: $json.text, reason: $json.intent }) }}",
+        "options": {}
+      },
+      "id": "a1f0c0de-0009-4000-8000-000000000009",
+      "name": "Notify staff (Slack/Telegram/email webhook)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1100, 340]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true } }}",
+        "options": {}
+      },
+      "id": "a1f0c0de-0010-4000-8000-000000000010",
+      "name": "ACK to WhatsApp",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [440, 420]
+    }
+  ],
+  "connections": {
+    "Webhook verify (GET)": { "main": [[{ "node": "Return challenge", "type": "main", "index": 0 }]] },
+    "Webhook message (POST)": { "main": [[
+      { "node": "Parse message", "type": "main", "index": 0 },
+      { "node": "ACK to WhatsApp", "type": "main", "index": 0 }
+    ]] },
+    "Parse message": { "main": [[{ "node": "Load FAQ (edit this file to change answers)", "type": "main", "index": 0 }]] },
+    "Load FAQ (edit this file to change answers)": { "main": [[{ "node": "Decide reply", "type": "main", "index": 0 }]] },
+    "Decide reply": { "main": [[
+      { "node": "Send WhatsApp reply", "type": "main", "index": 0 },
+      { "node": "Needs a human?", "type": "main", "index": 0 }
+    ]] },
+    "Needs a human?": { "main": [[{ "node": "Notify staff (Slack/Telegram/email webhook)", "type": "main", "index": 0 }], []] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
