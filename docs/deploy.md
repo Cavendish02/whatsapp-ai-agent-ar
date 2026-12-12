@@ -5,7 +5,7 @@ a real Meta app or Chatwoot instance yet; the code paths are covered by tests wi
 
 ## 1. Server
 - Any VPS with **2 GB RAM** runs the hybrid engine (GATE-AraBert, about 600 MB in memory, CPU only).
-- Add **+4 GB** if you also want the LLM router (Ollama + a 3B model). On 8 GB laptops it ran out of memory.
+- Add **+4 GB** if you also want the LLM router (Ollama + a 3B model).
 - `docker compose up -d` runs the API (port 8000) and n8n (port 5678).
 - Put HTTPS in front (Caddy or nginx). Meta only calls HTTPS webhooks.
 
