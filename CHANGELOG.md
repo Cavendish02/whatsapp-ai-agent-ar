@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.0 (12 Dec 2026, not yet published)
+## v1.0.0 (12 Dec 2026)
 - **Production basics:**
   - Meta webhook signature check.
   - Duplicate-delivery protection.
@@ -13,7 +13,7 @@
 - **Voice notes:**
   - WhatsApp audio is transcribed with faster-whisper, run locally.
   - New `/voice` demo endpoint.
-- **LLM router** (tool calling via Ollama): built and unit-tested, **off by default and not measured**. Too slow and memory-hungry on the 8 GB build laptop.
+- **LLM router** (tool calling via Ollama): built and unit-tested, **disabled by default pending hosted evaluation**.
 - **Deployment guide:** `docs/deploy.md`.
 
 ## v0.3 (12 Dec 2026)

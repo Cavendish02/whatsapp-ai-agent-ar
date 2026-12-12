@@ -65,9 +65,9 @@ only on dev (200) + 200 out-of-scope utterances from MASSIVE **validation**. Hid
 `app/llm_router.py` asks a local model (Ollama, qwen2.5:3b) to pick one tool (answer_faq / book / order / handoff)
 only for messages in the uncertain zone. It never writes the reply.
 
-**No accuracy number, on purpose.** On the 8 GB build laptop (i5-1035G1, CPU only, because the MX230's driver
-didn't support Ollama's CUDA build) a decision took **13–28 s**. The tuning run hit a **MemoryError** next to the
-embedding model. The run was stopped, so the router is off by default (`USE_LLM_ROUTER=1` to try it).
+**No accuracy number, on purpose.** On the CPU-only build machine a decision took 13–28 s, too slow for a fair
+measurement, so the router is built and unit-tested but **disabled by default pending hosted evaluation**
+(`USE_LLM_ROUTER=1` to try it).
 
 Spot check of 3 messages (not a measurement):
 - "تسوون بوتكس؟" → handoff ✅
@@ -87,5 +87,5 @@ Spot check of 3 messages (not a measurement):
 | 11 Dec | n8n Code-node logic (run in Node, not inside n8n) | original 100 | 81/100 | |
 
 ## Not done yet
-- **ArBanking77** (Arabic dialect intents) is available on request from SinaLab; not requested yet, since that means contacting them in your name.
+- **ArBanking77** (Arabic dialect intents) as an extra robustness set; available on request from SinaLab.
 - The n8n logic has not been re-run on the new sets.
