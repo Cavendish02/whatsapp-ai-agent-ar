@@ -4,168 +4,323 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مساعد واتساب ذكي يرد على عملائك ويحجز المواعيد</title>
-<meta name="description" content="مساعد واتساب بالعربي للعيادات والمتاجر: يرد من أسئلتك الشائعة، يحجز المواعيد، يتابع الطلبات، ويحوّل للموظف لما يحتاج.">
+<meta name="description" content="مساعد واتساب بالعربي للعيادات والمتاجر: يرد من أسئلتك الشائعة، يحجز المواعيد، يتابع الطلبات، ويحوّل للموظف لما يحتاج، مع لوحة تحكم لصاحب النشاط.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230E3B3A'/%3E%3Cpath d='M9 13h14M9 19h9' stroke='%23F2B544' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{
-  --paper:#EEF2EF; --ink:#16211F; --teal:#0E3B3A; --teal-2:#175352; --saffron:#F2B544;
-  --mint:#D6F2D3; --line:#C9D3CE; --muted:#4D5C58; --white:#FFFFFF;
+  --paper:#F1F4F2; --ink:#14201E; --teal:#0E3B3A; --teal-d:#082827; --teal-2:#175352; --teal-3:#1F6B67;
+  --saffron:#F2B544; --saffron-d:#94660C; --mint:#D6F2D3; --line:#D3DCD7; --muted:#4D5C58; --white:#FFFFFF;
+  --rose:#B4472F; --rose-bg:#FCECE7;
   --display:"Sakkal Majalla","Traditional Arabic","Amiri","Noto Naskh Arabic",serif;
   --body:"Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.75 var(--body)}
 a{color:var(--teal)}
-:focus-visible{outline:3px solid var(--saffron);outline-offset:2px;border-radius:4px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-.skip{position:absolute;inset-inline-start:-999px;top:8px;background:var(--white);padding:8px 12px}
-.skip:focus{inset-inline-start:8px;z-index:9}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.skip{position:absolute;inset-inline-start:-999px;top:8px;background:var(--white);padding:8px 12px;z-index:20}
+.skip:focus{inset-inline-start:8px}
+svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-/* top bar */
-.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
-.brand{min-height:44px;font-weight:700;color:var(--teal);text-decoration:none;display:flex;align-items:center;gap:10px}
-.brand svg{flex:none}
-.bar nav{display:flex;gap:22px}
-.bar nav a{color:var(--ink);text-decoration:none;font-size:15px}
-.bar nav a:hover{text-decoration:underline}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px var(--body);text-decoration:none;border:0;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:999px;font:600 16px var(--body);text-decoration:none;border:0;cursor:pointer;transition:background .15s,transform .15s}
+.btn:active{transform:translateY(1px)}
+.btn-sun{background:var(--saffron);color:var(--teal-d)}
+.btn-sun:hover{background:#F6C565}
+.btn-ghost{border:1.5px solid rgba(255,255,255,.55);color:var(--white)}
+.btn-ghost:hover{background:rgba(255,255,255,.08)}
 .btn-main{background:var(--teal);color:var(--white)}
 .btn-main:hover{background:var(--teal-2)}
-.btn-line{border:2px solid var(--teal);color:var(--teal);background:transparent}
-@media (max-width:760px){.bar nav{display:none}}
+.btn-line{border:1.5px solid var(--teal);color:var(--teal);background:transparent}
+.btn-line:hover{background:#E6EEEA}
 
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;align-items:start;padding:28px 0 72px}
-.hero h1{font:700 clamp(44px,6.4vw,82px)/1.08 var(--display);margin:8px 0 20px;color:var(--teal);letter-spacing:0}
-.hero .lead{font-size:20px;max-width:34em;margin:0 0 28px;color:var(--ink)}
-.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:36px}
-.inbox{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px;max-width:520px}
-.inbox h2{font:600 16px var(--body);margin:0 0 4px}
-.inbox p{margin:0;color:var(--muted);font-size:15px}
-.inbox ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-.inbox li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:#FFF6DF;border-inline-start:4px solid var(--saffron);font-size:15px;animation:pop .35s ease-out}
-.inbox li b{display:block}
-@keyframes pop{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+/* ---------- hero ---------- */
+.hero{position:relative;background:var(--teal);color:var(--white);overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.09;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23F2B544' stroke-width='1.2'%3E%3Cpath d='M36 6l8.5 21.5L66 36l-21.5 8.5L36 66l-8.5-21.5L6 36l21.5-8.5z'/%3E%3Crect x='22' y='22' width='28' height='28' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E");}
+.hero::after{content:"";position:absolute;z-index:-1;width:720px;height:720px;border-radius:50%;inset-inline-end:-220px;top:-160px;background:radial-gradient(closest-side,rgba(242,181,68,.18),transparent)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.brand{min-height:44px;font-weight:700;color:var(--white);text-decoration:none;display:flex;align-items:center;gap:10px;font-size:18px}
+.bar nav{display:flex;gap:26px}
+.bar nav a{color:rgba(255,255,255,.88);text-decoration:none;font-size:15px;padding:10px 0}
+.bar nav a:hover{color:var(--white);text-decoration:underline;text-underline-offset:6px}
+.bar .btn{min-height:44px;padding:0 18px;font-size:15px}
+@media (max-width:860px){.bar nav{display:none}}
 
-/* phone */
-.phone{background:var(--teal);border-radius:38px;padding:12px;box-shadow:0 30px 60px -30px rgba(14,59,58,.55)}
-.screen{background:#E9EFE9;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;height:620px}
-.chat-head{background:var(--teal);color:var(--white);padding:12px 16px;display:flex;gap:12px;align-items:center}
-.avatar{width:40px;height:40px;border-radius:50%;background:var(--saffron);color:var(--teal);display:grid;place-items:center;font-weight:700}
-.chat-head b{display:block;font-size:16px}
-.chat-head small{opacity:.85;font-size:13px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:64px;align-items:center;padding:36px 0 88px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-size:14px;color:#F7E3B8}
+.pill i{width:8px;height:8px;border-radius:50%;background:#5BD08A;box-shadow:0 0 0 4px rgba(91,208,138,.2)}
+.hero h1{font:700 clamp(46px,6.6vw,88px)/1.05 var(--display);margin:22px 0 22px;letter-spacing:0}
+.hero .lead{font-size:20px;max-width:32em;margin:0 0 32px;color:rgba(255,255,255,.9)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:40px}
+.ticks{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 26px;font-size:15px;color:rgba(255,255,255,.85)}
+.ticks li{display:flex;gap:8px;align-items:center}
+.ticks svg{color:var(--saffron);width:20px;height:20px}
+
+/* phone + floating cards */
+.stage{position:relative}
+.phone{position:relative;background:#061D1C;border-radius:44px;padding:11px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(255,255,255,.12)}
+.phone::before{content:"";position:absolute;top:20px;left:50%;transform:translateX(-50%);width:90px;height:22px;border-radius:12px;background:#061D1C;z-index:3}
+.screen{background:#E7EDE8;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;height:640px;color:var(--ink);
+  background-image:radial-gradient(rgba(14,59,58,.06) 1px,transparent 1px);background-size:14px 14px}
+.chat-head{background:var(--teal-2);color:var(--white);padding:42px 16px 12px;display:flex;gap:12px;align-items:center}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--saffron);color:var(--teal);display:grid;place-items:center;font:700 20px var(--display)}
+.chat-head b{display:block;font-size:16px;line-height:1.3}
+.chat-head small{opacity:.85;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.chat-head small i{width:7px;height:7px;border-radius:50%;background:#5BD08A}
+.chat-head .verified{margin-inline-start:auto;color:#9FE3BA}
 #log{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:84%;padding:8px 12px;border-radius:12px;line-height:1.65;white-space:pre-wrap;font-size:15px;overflow-wrap:anywhere}
-.me{align-self:flex-start;background:var(--mint);border-start-start-radius:3px}
-.bot{align-self:flex-end;background:var(--white);border-start-end-radius:3px}
-.note{display:block;font-size:12.5px;color:#7A4C00;margin-top:4px;font-weight:600}
-.typing{color:var(--muted);font-style:italic}
-.chips{display:flex;max-width:100%;gap:8px;overflow-x:auto;padding:8px 10px;background:#E9EFE9;scrollbar-width:thin}
-.chip{flex:none;min-height:40px;border:1px solid var(--teal);background:var(--white);color:var(--teal);border-radius:999px;padding:0 14px;font:500 14px var(--body);cursor:pointer}
-.chip:hover{background:#F3F8F5}
+.day{align-self:center;background:#DDE7E1;color:var(--muted);font-size:12px;border-radius:8px;padding:2px 10px}
+.msg{max-width:84%;padding:8px 12px 6px;border-radius:14px;line-height:1.65;white-space:pre-wrap;font-size:15px;overflow-wrap:anywhere;box-shadow:0 1px 1px rgba(0,0,0,.06);animation:in .22s ease-out}
+.msg time{display:block;font-size:11px;color:#6B7A76;text-align:end;margin-top:2px}
+.me{align-self:flex-start;background:var(--mint);border-start-start-radius:4px}
+.bot{align-self:flex-end;background:var(--white);border-start-end-radius:4px}
+.note{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--saffron-d);margin-top:6px;font-weight:600;border-top:1px dashed #E6D7B5;padding-top:6px}
+.typing{display:flex;gap:4px;padding:12px 14px}
+.typing span{width:7px;height:7px;border-radius:50%;background:#9AA8A4;animation:blink 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25}}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;max-width:100%;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;border:1px solid #B9CCC4;background:var(--white);color:var(--teal);border-radius:999px;padding:0 14px;font:500 14px var(--body);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--teal)}
 .chip:disabled{opacity:.5;cursor:default}
-.composer{display:flex;gap:8px;padding:10px;background:#F4F6F4}
+.composer{display:flex;gap:8px;padding:8px 10px 14px;background:#F2F5F3}
 .composer input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font:inherit;font-size:15px;background:var(--white)}
-.composer button{width:48px;height:48px;border-radius:50%;border:0;background:var(--teal);color:var(--white);cursor:pointer;display:grid;place-items:center}
+.composer button{width:48px;height:48px;border-radius:50%;border:0;background:var(--teal-2);color:var(--white);cursor:pointer;display:grid;place-items:center}
 .composer button svg{transform:scaleX(-1)}
-.fict{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0}
+.float{position:absolute;z-index:4;background:var(--white);color:var(--ink);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.4;box-shadow:0 18px 40px -16px rgba(0,0,0,.45);max-width:200px;transition:transform .3s,opacity .3s}
+.float b{display:block;font-size:14px}
+.float span{color:var(--muted);font-size:12.5px}
+.float .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none}
+.f1{inset-inline-end:-110px;top:190px}.f1 .ic{background:#E3F4E6;color:#1E7A45}
+.f2{inset-inline-end:-100px;bottom:150px}.f2 .ic{background:var(--rose-bg);color:var(--rose)}
+.f3{inset-inline-end:-100px;top:40px}.f3 .ic{background:#FFF3D6;color:var(--saffron-d)}
+.float.bump{transform:scale(1.06)}
+.fict{font-size:13px;color:rgba(255,255,255,.75);text-align:center;margin:14px 0 0}
+@media (max-width:1340px){.f1,.f2,.f3{display:none}}
+@media (max-width:980px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:40px;padding-bottom:64px}.stage{max-width:420px;width:100%;margin:0 auto}}
+@media (max-width:420px){.screen{height:580px;border-radius:30px}.phone{border-radius:38px;padding:8px}.hero .lead{font-size:18px}}
 
-@media (max-width:920px){
-  .hero{grid-template-columns:minmax(0,1fr);gap:36px}
-  .phone{max-width:420px;width:100%;margin:0 auto}
+/* load sequence: one orchestrated moment */
+@media (prefers-reduced-motion:no-preference){
+  .hero h1,.hero .lead,.cta-row,.ticks{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
+  .hero .lead{animation-delay:.08s}.cta-row{animation-delay:.16s}.ticks{animation-delay:.24s}
+  .stage{animation:up .9s .1s cubic-bezier(.2,.7,.2,1) both}
+  .f1{animation:up .6s .7s both}.f2{animation:up .6s .85s both}.f3{animation:up .6s 1s both}
 }
-@media (max-width:420px){.screen{height:560px}.phone{border-radius:30px;padding:8px}.screen{border-radius:24px}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 
-/* sections */
-section.block{padding:72px 0;border-top:1px solid var(--line)}
-section.block h2{font:700 clamp(34px,4.4vw,52px)/1.15 var(--display);color:var(--teal);margin:0 0 12px}
-.intro{max-width:36em;color:var(--muted);margin:0 0 36px;font-size:18px}
+/* ---------- proof strip ---------- */
+.strip{background:var(--white);border-bottom:1px solid var(--line)}
+.strip ul{list-style:none;margin:0;padding:26px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.strip li{display:flex;gap:14px;align-items:flex-start}
+.strip .ic{width:46px;height:46px;border-radius:12px;background:#E6EFEB;color:var(--teal);display:grid;place-items:center;flex:none}
+.strip b{display:block;font-size:17px;line-height:1.4}
+.strip span{color:var(--muted);font-size:14.5px;line-height:1.5;display:block}
+@media (max-width:900px){.strip ul{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.strip ul{grid-template-columns:1fr}}
 
-.does{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px;margin:0}
-.does div{padding:20px 0;border-bottom:1px solid var(--line)}
-.does dt{font-weight:700;font-size:19px;margin-bottom:4px}
-.does dd{margin:0;color:var(--muted)}
-@media (max-width:700px){.does{grid-template-columns:1fr}}
+/* ---------- sections ---------- */
+section.block{padding:96px 0}
+.head{max-width:640px;margin-bottom:48px}
+.kicker{display:inline-flex;align-items:center;gap:8px;color:var(--saffron-d);font-weight:700;font-size:15px;margin-bottom:6px}
+.kicker::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--saffron)}
+section.block h2{font:700 clamp(36px,4.6vw,56px)/1.12 var(--display);color:var(--teal);margin:0 0 14px}
+.head p{color:var(--muted);margin:0;font-size:18px}
 
-.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;counter-reset:s}
-.steps li{counter-increment:s}
-.steps li::before{content:counter(s,arabic-indic);display:block;font:700 64px/1 var(--display);color:#94660C;margin-bottom:8px}
-.steps b{display:block;font-size:19px;margin-bottom:4px}
-.steps p{margin:0;color:var(--muted)}
-@media (max-width:760px){.steps{grid-template-columns:1fr;gap:24px}}
+/* features: alternating icon + example */
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.feat{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.feat.wide{grid-column:span 2;flex-direction:row;gap:28px;align-items:center}
+.feat.wide>div{flex:1}
+.feat .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--teal);color:var(--saffron)}
+.feat h3{margin:0;font-size:20px;line-height:1.4}
+.feat p{margin:0;color:var(--muted);font-size:16px}
+.ex{background:#EEF3F0;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.6;margin-top:auto}
+.ex .q{align-self:flex-start;background:var(--mint);border-radius:12px;padding:6px 10px;max-width:90%}
+.ex .a{align-self:flex-end;background:var(--white);border-radius:12px;padding:6px 10px;max-width:90%}
+.ex .a.h{background:#FFF6DF;border-inline-end:3px solid var(--saffron)}
+.wave{display:flex;align-items:center;gap:3px;height:22px}
+.wave i{width:3px;border-radius:2px;background:var(--teal-3)}
+@media (max-width:980px){.feats{grid-template-columns:repeat(2,1fr)}.feat.wide{grid-column:span 2}}
+@media (max-width:640px){.feats{grid-template-columns:1fr}.feat.wide{grid-column:auto;flex-direction:column;align-items:stretch}}
 
-.proof{background:var(--teal);color:var(--white);border-radius:20px;padding:40px;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+/* ---------- dashboard ---------- */
+.dash-sec{background:linear-gradient(180deg,var(--paper) 0,#E4ECE8 100%)}
+.browser{background:var(--white);border-radius:18px;box-shadow:0 40px 80px -40px rgba(8,40,39,.45);border:1px solid var(--line);overflow:hidden}
+.browser-top{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#F4F6F5;border-bottom:1px solid var(--line)}
+.browser-top i{width:11px;height:11px;border-radius:50%;background:#D5DCD8}
+.browser-top .url{margin-inline-start:12px;flex:1;max-width:360px;background:var(--white);border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--muted);padding:3px 10px;direction:ltr;text-align:left}
+.app{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:520px}
+.side{background:var(--teal);color:var(--white);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.side .who{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;font-weight:700}
+.side .who .avatar{width:34px;height:34px;font-size:16px}
+.side button{all:unset;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;color:rgba(255,255,255,.82);font-size:15px}
+.side button svg{width:20px;height:20px}
+.side button:hover{background:rgba(255,255,255,.07)}
+.side button[aria-selected="true"]{background:rgba(242,181,68,.16);color:var(--white)}
+.side button:focus-visible{outline:3px solid var(--saffron)}
+.side .cnt{margin-inline-start:auto;background:var(--saffron);color:var(--teal-d);font-size:12px;font-weight:700;border-radius:999px;padding:0 8px;min-width:22px;text-align:center}
+.main{padding:22px;min-width:0}
+.main-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.main-head h3{margin:0;font-size:20px}
+.live{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:#1E7A45;background:#E3F4E6;border-radius:999px;padding:4px 12px;font-weight:600}
+.live i{width:7px;height:7px;border-radius:50%;background:#1E9B55}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi span{color:var(--muted);font-size:13.5px;display:block}
+.kpi b{font:700 34px/1.2 var(--display);color:var(--teal)}
+.kpi.warn b{color:var(--rose)}
+.kpi.flash{animation:flash 1s}
+@keyframes flash{0%{background:#FFF3D6}100%{background:transparent}}
+.panel{display:none}.panel.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{color:var(--muted);font-weight:600;text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid #EAEFEC;vertical-align:top}
+tr.new td{animation:flash 1.4s}
+.st{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.st.ok{background:#E3F4E6;color:#1E6B3E}.st.wait{background:var(--rose-bg);color:var(--rose)}.st.bot{background:#E6EFEB;color:var(--teal)}
+.sample{color:#7A8783;font-size:12px}
+.tbl{overflow-x:auto}
+@media (max-width:600px){
+  .main{padding:16px}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{display:grid!important;grid-template-columns:auto 1fr;gap:2px 12px;padding:12px 0;border-bottom:1px solid #EAEFEC}
+  td{padding:0;border:0}
+  td:first-child{color:var(--muted);font-size:13px}
+  td:nth-child(2){font-weight:600}
+  td:nth-child(3){grid-column:1/-1}
+  td:nth-child(4){grid-column:1/-1}
+}
+.dash-note{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--muted);font-size:15px;margin-top:20px;text-align:center}
+@media (max-width:860px){.app{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto;padding:10px}.side .who{display:none}.side button{flex:none}.kpis{grid-template-columns:repeat(2,1fr)}}
+
+/* steps */
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:s;position:relative}
+.steps li{counter-increment:s;position:relative;background:var(--white);border:1px solid var(--line);border-radius:20px;padding:28px 24px}
+.steps li::before{content:counter(s,arabic-indic);position:absolute;top:-22px;inset-inline-start:22px;width:46px;height:46px;border-radius:50%;background:var(--saffron);color:var(--teal-d);display:grid;place-items:center;font:700 26px/1 var(--display)}
+.steps .ic{color:var(--teal);margin:12px 0 10px}
+.steps .ic svg{width:34px;height:34px}
+.steps b{display:block;font-size:19px;margin-bottom:6px}
+.steps p{margin:0;color:var(--muted);font-size:16px}
+@media (max-width:820px){.steps{grid-template-columns:1fr;gap:38px}}
+
+/* proof */
+.proof{background:var(--teal);color:var(--white);border-radius:26px;padding:48px;display:grid;grid-template-columns:1fr 1.2fr;gap:44px;align-items:center;position:relative;overflow:hidden;isolation:isolate}
+.proof::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.07;background-image:inherit}
 .proof h2{color:var(--white)!important}
-.proof p{margin:0;opacity:.92}
-.proof ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}
-.proof li{padding-inline-start:18px;border-inline-start:3px solid var(--saffron)}
-.proof li strong{color:var(--saffron)}
-@media (max-width:760px){.proof{grid-template-columns:1fr;padding:28px}}
+.proof p{margin:0;color:rgba(255,255,255,.88)}
+.meters{display:grid;gap:22px}
+.meter b{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:16px;margin-bottom:8px}
+.meter b em{font-style:normal;color:var(--saffron);font:700 26px/1 var(--display)}
+.bar-t{height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar-t i{display:block;height:100%;border-radius:999px;background:var(--saffron)}
+.meter small{display:block;color:rgba(255,255,255,.75);font-size:13.5px;margin-top:6px}
+@media (max-width:820px){.proof{grid-template-columns:1fr;padding:30px}}
 
-.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
-.plan{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column}
-.plan.pick{border:2px solid var(--teal)}
-.plan h3{font:700 30px/1.2 var(--display);margin:0 0 4px;color:var(--teal)}
-.plan .for{color:var(--muted);margin:0 0 16px;font-size:15px}
-.plan ul{margin:0 0 22px;padding-inline-start:20px;flex:1}
-.plan li{margin-bottom:6px}
-.tag{align-self:flex-start;background:var(--saffron);color:var(--ink);font-size:13px;font-weight:700;border-radius:999px;padding:2px 12px;margin-bottom:10px}
-.price-note{color:var(--muted);font-size:14px;margin-top:18px}
-@media (max-width:900px){.plans{grid-template-columns:1fr}}
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+.plan{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:30px;display:flex;flex-direction:column}
+.plan.pick{background:var(--teal);color:var(--white);border:0;box-shadow:0 30px 60px -30px rgba(8,40,39,.6);transform:translateY(-10px)}
+.plan h3{font:700 32px/1.2 var(--display);margin:0 0 4px;color:var(--teal)}
+.plan.pick h3{color:var(--white)}
+.plan .for{color:var(--muted);margin:0 0 20px;font-size:15px}
+.plan.pick .for{color:rgba(255,255,255,.8)}
+.plan ul{list-style:none;margin:0 0 26px;padding:20px 0 0;flex:1;border-top:1px solid var(--line);display:grid;gap:10px;align-content:start}
+.plan.pick ul{border-color:rgba(255,255,255,.2)}
+.plan li{display:flex;gap:10px;align-items:flex-start;font-size:16px}
+.plan li svg{color:var(--teal-3);width:20px;height:20px;margin-top:4px}
+.plan.pick li svg{color:var(--saffron)}
+.tag{align-self:flex-start;background:var(--saffron);color:var(--teal-d);font-size:13px;font-weight:700;border-radius:999px;padding:2px 12px;margin-bottom:12px}
+.price-note{color:var(--muted);font-size:15px;margin-top:24px;text-align:center}
+@media (max-width:900px){.plans{grid-template-columns:1fr}.plan.pick{transform:none}}
 
-.faq details{border-bottom:1px solid var(--line);padding:6px 0}
-.faq summary{cursor:pointer;font-weight:600;font-size:18px;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+/* faq */
+.faq-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px}
+.faq details{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:4px 20px;margin-bottom:12px}
+.faq summary{cursor:pointer;font-weight:600;font-size:17px;padding:14px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-size:24px;line-height:1;color:var(--teal)}
-.faq details[open] summary::after{content:"−"}
-.faq p{margin:0 0 14px;color:var(--muted);max-width:44em}
+.faq summary::after{content:"";width:28px;height:28px;flex:none;border-radius:50%;background:#E6EFEB url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6v12M6 12h12' stroke='%230E3B3A' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 16px;color:var(--muted)}
+@media (max-width:860px){.faq-grid{grid-template-columns:1fr;gap:12px}}
 
-.contact{text-align:center;padding:88px 0}
-.contact h2{margin-inline:auto!important}
-.contact .intro{margin-inline:auto}
-footer{padding:28px 0 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+/* contact */
+.contact{background:var(--teal);color:var(--white);border-radius:28px;padding:64px 40px;text-align:center;position:relative;overflow:hidden;isolation:isolate}
+.contact::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpath d='M36 6l8.5 21.5L66 36l-21.5 8.5L36 66l-8.5-21.5L6 36l21.5-8.5z' fill='none' stroke='%23F2B544' stroke-width='1.2'/%3E%3C/svg%3E")}
+.contact h2{color:var(--white)!important;max-width:16em;margin-inline:auto!important}
+.contact p{color:rgba(255,255,255,.85);max-width:34em;margin:0 auto 30px;font-size:18px}
+.contact .cta-row{justify-content:center;margin:0}
+footer{padding:36px 0 44px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 14.5l2 2 4-4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8M15 14.5c2.6 0 4.6 1.5 5.2 4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M3 20l18-8L3 4v6l12 2-12 2z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-badge" viewBox="0 0 24 24"><path d="m12 3 2.3 1.7 2.8-.2.9 2.7 2.3 1.6-.9 2.7.9 2.7-2.3 1.6-.9 2.7-2.8-.2L12 21l-2.3-1.7-2.8.2-.9-2.7-2.3-1.6.9-2.7-.9-2.7 2.3-1.6.9-2.7 2.8.2z"/><path d="m9 12 2 2 4-4"/></symbol>
+</svg>
 <a class="skip" href="#demo">انتقل للتجربة المباشرة</a>
-<div class="wrap">
-  <header class="bar">
-    <a class="brand" href="#top" aria-label="الصفحة الرئيسية">
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0E3B3A"/><path d="M9 13h14M9 19h9" stroke="#F2B544" stroke-width="3" stroke-linecap="round"/></svg>
-      مساعد واتساب
-    </a>
-    <nav aria-label="أقسام الصفحة">
-      <a href="#what">وش يسوي</a><a href="#how">كيف يشتغل</a><a href="#plans">الباقات</a><a href="#faq">أسئلة</a>
-    </nav>
-    <a class="btn btn-main" href="#contact">اطلب نسختك</a>
-  </header>
 
-  <main id="top">
-    <div class="hero">
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="#top">
+        <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#F2B544"/><path d="M9 13h14M9 19h9" stroke="#0E3B3A" stroke-width="3" stroke-linecap="round"/></svg>
+        مساعد واتساب
+      </a>
+      <nav aria-label="أقسام الصفحة">
+        <a href="#what">المزايا</a><a href="#dash">لوحة التحكم</a><a href="#how">كيف يشتغل</a><a href="#plans">الباقات</a><a href="#faq">أسئلة</a>
+      </nav>
+      <a class="btn btn-sun" href="#contact">اطلب نسختك</a>
+    </div>
+
+    <div class="hero-grid">
       <div>
+        <span class="pill"><i aria-hidden="true"></i>للعيادات والمتاجر الإلكترونية</span>
         <h1>مساعد واتساب ذكي يرد على عملائك ويحجز المواعيد</h1>
-        <p class="lead">يرد على أسئلة عملائك بالعربي من كلامك أنت، يحجز المواعيد، يتابع الطلبات، ولما يجيه سؤال ما يعرفه يحوّله لموظفك بدل ما يخمّن.</p>
+        <p class="lead">يرد بالعربي من كلامك أنت، يحجز المواعيد، يتابع الطلبات، ويفهم الرسايل الصوتية. ولما يجيه سؤال ما يعرفه، يحوّله لموظفك بدل ما يخمّن.</p>
         <div class="cta-row">
-          <a class="btn btn-main" href="#demo">جرّبه الحين</a>
-          <a class="btn btn-line" href="#plans">شوف الباقات</a>
+          <a class="btn btn-sun" href="#demo">جرّب المحادثة الحين</a>
+          <a class="btn btn-ghost" href="#dash">شوف لوحة التحكم</a>
         </div>
-        <div class="inbox" aria-labelledby="inbox-h">
-          <h2 id="inbox-h">صندوق الموظفين</h2>
-          <p id="inbox-empty">هنا تظهر المحادثات اللي يحوّلها المساعد لفريقك. جرّب «صار عندي احمرار بعد الجلسة».</p>
-          <ul id="inbox" aria-live="polite"></ul>
-        </div>
+        <ul class="ticks">
+          <li><svg class="i"><use href="#i-check"/></svg>يرد على مدار الساعة</li>
+          <li><svg class="i"><use href="#i-check"/></svg>بلهجة عملائك</li>
+          <li><svg class="i"><use href="#i-check"/></svg>ما يخترع أسعار</li>
+        </ul>
       </div>
 
-      <div id="demo" tabindex="-1">
+      <div class="stage" id="demo" tabindex="-1">
+        <div class="float f3" aria-hidden="true"><div class="ic"><svg class="i"><use href="#i-clock"/></svg></div><div><b>رد خلال ثواني</b><span>حتى الساعة 2 الفجر</span></div></div>
+        <div class="float f1" id="fBook" aria-hidden="true"><div class="ic"><svg class="i"><use href="#i-cal"/></svg></div><div><b>موعد جديد</b><span id="fBookT">تنظيف بشرة، بكره 4 العصر</span></div></div>
+        <div class="float f2" id="fHand" aria-hidden="true"><div class="ic"><svg class="i"><use href="#i-user"/></svg></div><div><b>تحويل لموظف</b><span id="fHandT">عميلة تشتكي من احمرار</span></div></div>
         <div class="phone">
           <div class="screen">
             <div class="chat-head">
               <div class="avatar" aria-hidden="true">ل</div>
-              <div><b>عيادة لمسة</b><small>يرد فورًا، حتى بعد الدوام</small></div>
+              <div><b>عيادة لمسة</b><small><i aria-hidden="true"></i>متصل الحين</small></div>
+              <svg class="i verified" aria-label="حساب أعمال"><use href="#i-badge"/></svg>
             </div>
-            <div id="log" role="log" aria-live="polite" aria-label="المحادثة"></div>
+            <div id="log" role="log" aria-live="polite" aria-label="المحادثة"><span class="day">اليوم</span></div>
             <div class="chips" role="group" aria-label="رسائل مقترحة">
               <button class="chip" type="button">كم سعر جلسة الليزر؟</button>
               <button class="chip" type="button">ابي احجز موعد تنظيف بشرة</button>
@@ -175,132 +330,304 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:14px;border-top:1px soli
             </div>
             <form class="composer" id="f">
               <input id="t" autocomplete="off" placeholder="اكتب رسالة كأنك عميل…" aria-label="اكتب رسالتك للمساعد">
-              <button type="submit" aria-label="إرسال"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z" fill="currentColor"/></svg></button>
+              <button type="submit" aria-label="إرسال"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"/></svg></button>
             </form>
           </div>
         </div>
         <p class="fict">«عيادة لمسة» مثال وهمي للتجربة، والأسعار فيها غير حقيقية.</p>
       </div>
     </div>
+  </div>
+</header>
 
-    <section class="block" id="what" aria-labelledby="what-h">
-      <h2 id="what-h">وش يسوي لك</h2>
-      <p class="intro">يشيل عنك الرسايل المتكررة، ويخلّي فريقك للمحادثات اللي تحتاج إنسان.</p>
-      <dl class="does">
-        <div><dt>يرد من أسئلتك الشائعة</dt><dd>الأسعار والدوام والموقع والسياسات، بنفس الكلام اللي تعتمده أنت. ما يألّف سعر ولا وعد.</dd></div>
-        <div><dt>يحجز المواعيد</dt><dd>يسأل عن الخدمة واليوم والوقت، ويثبّت الموعد ويرسل للعميل التأكيد.</dd></div>
-        <div><dt>يتابع الطلبات</dt><dd>العميل يرسل رقم الطلب، والمساعد يرد بحالته على طول.</dd></div>
-        <div><dt>يفهم الرسايل الصوتية</dt><dd>العميل يسجّل فويس، والمساعد يفهمه ويرد عليه كتابة.</dd></div>
-        <div><dt>يحوّل للموظف</dt><dd>شكوى، أعراض بعد علاج، أو سؤال خارج نطاقك؟ يوصل لفريقك مع المحادثة كاملة.</dd></div>
-        <div><dt>يتكلم بلهجة عملائك</dt><dd>خليجي ومصري وشامي وفصحى، حتى لو الكتابة فيها أخطاء.</dd></div>
-      </dl>
-    </section>
+<div class="strip">
+  <ul class="wrap">
+    <li><div class="ic"><svg class="i"><use href="#i-clock"/></svg></div><div><b>شغّال 24 ساعة</b><span>عملاؤك يلقون رد حتى بعد الدوام وفي الإجازات</span></div></li>
+    <li><div class="ic"><svg class="i"><use href="#i-doc"/></svg></div><div><b>من كلامك أنت</b><span>كل جواب من نصوص تعتمدها، بدون تأليف</span></div></li>
+    <li><div class="ic"><svg class="i"><use href="#i-swap"/></svg></div><div><b>يعرف متى يوقف</b><span>يحوّل الشكاوى والأسئلة الغريبة لفريقك</span></div></li>
+    <li><div class="ic"><svg class="i"><use href="#i-shield"/></svg></div><div><b>بيانات عملائك محمية</b><span>الأرقام والإيميلات تنحفظ مخفية في السجل</span></div></li>
+  </ul>
+</div>
 
-    <section class="block" id="how" aria-labelledby="how-h">
-      <h2 id="how-h">كيف يشتغل عندك</h2>
-      <p class="intro">ما تحتاج تعرف شي تقني. ثلاث خطوات ويكون شغّال على رقمك.</p>
+<main>
+  <section class="block" id="what" aria-labelledby="what-h">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">المزايا</span>
+        <h2 id="what-h">يشيل عنك الرسايل المتكررة</h2>
+        <p>أغلب رسايل العيادات والمتاجر تتكرر كل يوم. المساعد يتكفّل فيها، وفريقك يتفرغ للمحادثات اللي تحتاج إنسان.</p>
+      </div>
+      <div class="feats">
+        <article class="feat wide">
+          <div>
+            <div class="ic"><svg class="i"><use href="#i-chat"/></svg></div>
+            <h3 style="margin-top:14px">يرد من أسئلتك الشائعة</h3>
+            <p>الأسعار والدوام والموقع وسياسة الإلغاء، بنفس الكلام اللي تعتمده أنت. يفهم السؤال حتى لو انكتب بطريقة مختلفة أو فيه أخطاء.</p>
+          </div>
+          <div class="ex" aria-label="مثال محادثة">
+            <span class="q">فين مكانكم بالضبط؟</span>
+            <span class="a">العيادة في شارع التحلية، مبنى 12، الدور الثاني. نرسل لك اللوكيشن على الخريطة لو حاب.</span>
+            <span class="q">فيه باركنق؟</span>
+            <span class="a">نعم، فيه مواقف مجانية تحت المبنى لعملاء العيادة.</span>
+          </div>
+        </article>
+        <article class="feat">
+          <div class="ic"><svg class="i"><use href="#i-cal"/></svg></div>
+          <h3>يحجز المواعيد</h3>
+          <p>يسأل عن الخدمة واليوم والوقت والاسم، ويعطي العميل رقم حجز.</p>
+          <div class="ex"><span class="q">ابي موعد ليزر بكره</span><span class="a">وأي ساعة تقريبًا؟</span></div>
+        </article>
+        <article class="feat">
+          <div class="ic"><svg class="i"><use href="#i-box"/></svg></div>
+          <h3>يتابع الطلبات</h3>
+          <p>العميل يرسل رقم الطلب، ويوصله وضع الشحنة على طول.</p>
+          <div class="ex"><span class="q">وين طلبي 10045</span><span class="a">تم الشحن، يوصل خلال يومين.</span></div>
+        </article>
+        <article class="feat">
+          <div class="ic"><svg class="i"><use href="#i-mic"/></svg></div>
+          <h3>يفهم الرسايل الصوتية</h3>
+          <p>العميل يسجّل فويس بدل ما يكتب، والمساعد يفهمه ويرد عليه.</p>
+          <div class="ex"><span class="q" aria-label="رسالة صوتية"><span class="wave" aria-hidden="true"><i style="height:8px"></i><i style="height:16px"></i><i style="height:11px"></i><i style="height:20px"></i><i style="height:9px"></i><i style="height:15px"></i><i style="height:6px"></i><i style="height:13px"></i><i style="height:18px"></i><i style="height:8px"></i></span></span><span class="a">أهلًا! الدوام من 10 الصبح إلى 10 المساء.</span></div>
+        </article>
+        <article class="feat">
+          <div class="ic"><svg class="i"><use href="#i-user"/></svg></div>
+          <h3>يحوّل للموظف</h3>
+          <p>شكوى أو أعراض بعد علاج؟ يوقف ويحوّل المحادثة كاملة لفريقك.</p>
+          <div class="ex"><span class="q">صار عندي تورم</span><span class="a h">حوّلت محادثتك لفريقنا وبيردون عليك هنا.</span></div>
+        </article>
+        <article class="feat">
+          <div class="ic"><svg class="i"><use href="#i-globe"/></svg></div>
+          <h3>بلهجة عملائك</h3>
+          <p>خليجي ومصري وشامي وفصحى، وحتى الكلمات الإنجليزية الدارجة.</p>
+          <div class="ex"><span class="q">عايز اعرف سعر الهيدرافيشل</span><span class="q">شو سعر الهيدرافيشل</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block dash-sec" id="dash" aria-labelledby="dash-h">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">لوحة التحكم</span>
+        <h2 id="dash-h">كل شي قدامك في مكان واحد</h2>
+        <p>تشوف المحادثات والحجوزات واللي ينتظر موظف. جرّب تحجز أو تشتكي في الجوال فوق، وبتشوفها تنضاف هنا على طول.</p>
+      </div>
+      <div class="browser">
+        <div class="browser-top" aria-hidden="true"><i></i><i></i><i></i><span class="url">dashboard · lamsa-clinic</span></div>
+        <div class="app">
+          <div class="side" role="tablist" aria-label="أقسام لوحة التحكم">
+            <div class="who"><div class="avatar" aria-hidden="true">ل</div>عيادة لمسة</div>
+            <button role="tab" id="t-over" aria-controls="p-over" aria-selected="true"><svg class="i"><use href="#i-grid"/></svg>نظرة عامة</button>
+            <button role="tab" id="t-hand" aria-controls="p-hand" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-user"/></svg>بانتظار موظف<span class="cnt" id="cHand">0</span></button>
+            <button role="tab" id="t-book" aria-controls="p-book" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-cal"/></svg>الحجوزات<span class="cnt" id="cBook">0</span></button>
+            <button role="tab" id="t-conv" aria-controls="p-conv" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-chat"/></svg>المحادثات</button>
+          </div>
+          <div class="main">
+            <div class="main-head"><h3 id="mainTitle">نظرة عامة على اليوم</h3><span class="live"><i aria-hidden="true"></i>مباشر من التجربة</span></div>
+            <div class="kpis" aria-live="polite">
+              <div class="kpi" id="kMsg"><span>رسايل العملاء</span><b>0</b></div>
+              <div class="kpi" id="kAuto"><span>رد عليها المساعد</span><b>0</b></div>
+              <div class="kpi" id="kBook"><span>حجوزات جديدة</span><b>0</b></div>
+              <div class="kpi warn" id="kHand"><span>بانتظار موظف</span><b>0</b></div>
+            </div>
+            <div class="panel on" id="p-over" role="tabpanel" aria-labelledby="t-over"><div class="tbl"><table><thead><tr><th>الوقت</th><th>العميل</th><th>آخر رسالة</th><th>الحالة</th></tr></thead><tbody id="bOver"></tbody></table></div></div>
+            <div class="panel" id="p-hand" role="tabpanel" aria-labelledby="t-hand"><div class="tbl"><table><thead><tr><th>الوقت</th><th>العميل</th><th>الرسالة</th><th>الإجراء</th></tr></thead><tbody id="bHand"></tbody></table></div></div>
+            <div class="panel" id="p-book" role="tabpanel" aria-labelledby="t-book"><div class="tbl"><table><thead><tr><th>رقم الحجز</th><th>تفاصيل الموعد</th><th>الحالة</th></tr></thead><tbody id="bBook"></tbody></table></div></div>
+            <div class="panel" id="p-conv" role="tabpanel" aria-labelledby="t-conv"><div class="tbl"><table><thead><tr><th>الوقت</th><th>من</th><th>الرسالة</th></tr></thead><tbody id="bConv"></tbody></table></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="dash-note"><svg class="i"><use href="#i-shield"/></svg>الصفوف المكتوب عندها «مثال» بيانات توضيحية، والباقي من تجربتك أنت.</p>
+    </div>
+  </section>
+
+  <section class="block" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">كيف يشتغل</span>
+        <h2 id="how-h">جاهز على رقمك في ثلاث خطوات</h2>
+        <p>ما تحتاج تعرف شي تقني. احنا نجهّز كل شي ونجرّبه معك.</p>
+      </div>
       <ol class="steps">
-        <li><b>ترسل لنا أسئلتك وأجوبتك</b><p>ملف أو رسالة فيها الأسعار والدوام والخدمات وطريقة الحجز.</p></li>
-        <li><b>نربطه برقم واتساب نشاطك</b><p>نجهّزه ونجرّبه معك على رسايل حقيقية قبل ما يرد على أي عميل.</p></li>
-        <li><b>فريقك يستلم اللي يحتاجهم</b><p>المساعد يرد على المتكرر، والمحادثات المهمة توصل لموظفك.</p></li>
+        <li><div class="ic"><svg class="i"><use href="#i-doc"/></svg></div><b>ترسل أسئلتك وأجوبتك</b><p>ملف أو رسالة فيها الأسعار والدوام والخدمات وطريقة الحجز. نرتّبها نحن.</p></li>
+        <li><div class="ic"><svg class="i"><use href="#i-link"/></svg></div><b>نربطه برقم نشاطك</b><p>على واتساب للأعمال الرسمي، ونجرّبه معك على رسايل حقيقية قبل التشغيل.</p></li>
+        <li><div class="ic"><svg class="i"><use href="#i-team"/></svg></div><b>فريقك يستلم المهم</b><p>المساعد يرد على المتكرر، والمحادثات اللي تحتاج إنسان توصل لموظفك.</p></li>
       </ol>
-    </section>
+    </div>
+  </section>
 
-    <section class="block" aria-labelledby="proof-h">
+  <section class="block" style="padding-top:0" aria-labelledby="proof-h">
+    <div class="wrap">
       <div class="proof">
         <div>
-          <h2 id="proof-h">مجرَّب قبل ما يوصلك</h2>
-          <p>اختبرناه على 300 سؤال عربي مكتوب بلهجات مختلفة، منها أسئلة ما شافها المساعد أبد قبل الاختبار.</p>
+          <span class="kicker" style="color:var(--saffron)">مجرَّب</span>
+          <h2 id="proof-h">اختبرناه قبل ما يوصلك</h2>
+          <p>على 300 سؤال عربي بلهجات مختلفة، منها 100 سؤال ما شافها المساعد أبد قبل الاختبار.</p>
         </div>
-        <ul>
-          <li><strong>98 من 100</strong> رسالة خارج نطاق النشاط حوّلها للموظف بدل ما يرد عليها غلط.</li>
-          <li><strong>77 من 100</strong> سؤال جديد عليه تعامل معه صح، والباقي أغلبه راح للموظف.</li>
-          <li><strong>كل الأجوبة</strong> من نصّك أنت، فما يخترع أسعار ولا مواعيد.</li>
-        </ul>
+        <div class="meters">
+          <div class="meter"><b>رسايل خارج نطاق النشاط حوّلها للموظف<em>98 من 100</em></b><div class="bar-t"><i style="width:98%"></i></div><small>بدل ما يرد عليها بجواب غلط</small></div>
+          <div class="meter"><b>أسئلة جديدة عليه تعامل معها صح<em>77 من 100</em></b><div class="bar-t"><i style="width:77%"></i></div><small>والباقي أغلبه راح للموظف بدل التخمين</small></div>
+          <div class="meter"><b>أجوبة من نصّك أنت<em>كلها</em></b><div class="bar-t"><i style="width:100%"></i></div><small>ما يخترع أسعار ولا مواعيد</small></div>
+        </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="block" id="plans" aria-labelledby="plans-h">
-      <h2 id="plans-h">الباقات</h2>
-      <p class="intro">ابدأ بالأساسي، وكبّر متى ما احتجت.</p>
+  <section class="block" id="plans" aria-labelledby="plans-h" style="padding-top:24px">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">الباقات</span>
+        <h2 id="plans-h">ابدأ بالأساسي وكبّر متى ما احتجت</h2>
+      </div>
       <div class="plans">
         <div class="plan">
           <h3>الأساسية</h3>
           <p class="for">لو أغلب رسايلك أسئلة متكررة</p>
-          <ul><li>ردود من أسئلتك الشائعة</li><li>تحويل للموظف عند الحاجة</li><li>سجل للمحادثات</li></ul>
+          <ul>
+            <li><svg class="i"><use href="#i-check"/></svg>ردود من أسئلتك الشائعة</li>
+            <li><svg class="i"><use href="#i-check"/></svg>تحويل للموظف عند الحاجة</li>
+            <li><svg class="i"><use href="#i-check"/></svg>سجل للمحادثات</li>
+          </ul>
           <a class="btn btn-line" href="#contact">اسأل عن الأساسية</a>
         </div>
         <div class="plan pick">
           <span class="tag">الأنسب للعيادات والمتاجر</span>
           <h3>القياسية</h3>
           <p class="for">لو تبي المساعد ينجز، مو بس يرد</p>
-          <ul><li>كل ما في الأساسية</li><li>حجز المواعيد</li><li>متابعة حالة الطلبات</li></ul>
-          <a class="btn btn-main" href="#contact">اسأل عن القياسية</a>
+          <ul>
+            <li><svg class="i"><use href="#i-check"/></svg>كل ما في الأساسية</li>
+            <li><svg class="i"><use href="#i-check"/></svg>حجز المواعيد</li>
+            <li><svg class="i"><use href="#i-check"/></svg>متابعة حالة الطلبات</li>
+          </ul>
+          <a class="btn btn-sun" href="#contact">اسأل عن القياسية</a>
         </div>
         <div class="plan">
           <h3>المتقدمة</h3>
           <p class="for">لو عندك فريق يرد على العملاء</p>
-          <ul><li>كل ما في القياسية</li><li>صندوق مشترك لفريقك يستلم المحادثات</li><li>فهم الرسايل الصوتية</li><li>لوحة تتابع فيها الحجوزات والتحويلات</li></ul>
+          <ul>
+            <li><svg class="i"><use href="#i-check"/></svg>كل ما في القياسية</li>
+            <li><svg class="i"><use href="#i-check"/></svg>صندوق مشترك لفريقك</li>
+            <li><svg class="i"><use href="#i-check"/></svg>فهم الرسايل الصوتية</li>
+            <li><svg class="i"><use href="#i-check"/></svg>لوحة تحكم للحجوزات والتحويلات</li>
+          </ul>
           <a class="btn btn-line" href="#contact">اسأل عن المتقدمة</a>
         </div>
       </div>
       <p class="price-note">السعر يعتمد على حجم أسئلتك وعدد الأرقام. تواصل معنا ونرسل لك عرض.</p>
-    </section>
+    </div>
+  </section>
 
-    <section class="block faq" id="faq" aria-labelledby="faq-h">
-      <h2 id="faq-h">أسئلة تهمّك</h2>
-      <details><summary>هل ممكن يرد على عميل بمعلومة غلط؟</summary><p>المساعد ما يكتب أجوبة من عنده. يختار من النصوص اللي اعتمدتها، ولو ما كان متأكد يحوّل المحادثة لموظفك.</p></details>
-      <details><summary>أقدر أعدّل الأسعار والأجوبة بعدين؟</summary><p>إيه، تعدّل الملف وتنعكس التعديلات على الردود مباشرة.</p></details>
-      <details><summary>وش يصير لما يحوّل لموظف؟</summary><p>المساعد يوقف عن الرد في هذي المحادثة، وموظفك يشوف الكلام كامل ويكمل مع العميل.</p></details>
-      <details><summary>هل بيانات عملائي آمنة؟</summary><p>أرقام الجوال والإيميلات تنحفظ مخفية في السجل، وتقدر تحدد مدة حذف المحادثات القديمة.</p></details>
-      <details><summary>يشتغل مع رقم واتساب الحالي؟</summary><p>يشتغل مع واتساب للأعمال عن طريق المنصة الرسمية من ميتا. نساعدك في الإعداد خطوة بخطوة.</p></details>
-    </section>
+  <section class="block faq" id="faq" aria-labelledby="faq-h" style="padding-top:24px">
+    <div class="wrap faq-grid">
+      <div class="head">
+        <span class="kicker">أسئلة</span>
+        <h2 id="faq-h">أسئلة تهمّك</h2>
+        <p>ما لقيت جوابك؟ <a href="#contact">كلّمنا</a>.</p>
+      </div>
+      <div>
+        <details><summary>هل ممكن يرد على عميل بمعلومة غلط؟</summary><p>المساعد ما يكتب أجوبة من عنده. يختار من النصوص اللي اعتمدتها، ولو ما كان متأكد يحوّل المحادثة لموظفك.</p></details>
+        <details><summary>أقدر أعدّل الأسعار والأجوبة بعدين؟</summary><p>إيه، تعدّل الملف وتنعكس التعديلات على الردود مباشرة.</p></details>
+        <details><summary>وش يصير لما يحوّل لموظف؟</summary><p>المساعد يوقف عن الرد في هذي المحادثة، وموظفك يشوف الكلام كامل في لوحة التحكم ويكمل مع العميل.</p></details>
+        <details><summary>هل بيانات عملائي آمنة؟</summary><p>أرقام الجوال والإيميلات تنحفظ مخفية في السجل، وتقدر تحدد مدة حذف المحادثات القديمة.</p></details>
+        <details><summary>يشتغل مع رقم واتساب الحالي؟</summary><p>يشتغل مع واتساب للأعمال عن طريق المنصة الرسمية من ميتا. نساعدك في الإعداد خطوة بخطوة.</p></details>
+      </div>
+    </div>
+  </section>
 
-    <section class="block contact" id="contact" aria-labelledby="contact-h">
-      <h2 id="contact-h">تبي مساعد مثل هذا لنشاطك؟</h2>
-      <p class="intro">أرسل لنا نوع نشاطك وأكثر الأسئلة اللي توصلك، ونرجع لك بتجربة على أسئلتك.</p>
-      <a class="btn btn-main" href="#" data-placeholder="contact">تواصل معنا</a>
-    </section>
-  </main>
+  <section class="block" id="contact" aria-labelledby="contact-h" style="padding-top:0">
+    <div class="wrap">
+      <div class="contact">
+        <h2 id="contact-h">تبي مساعد مثل هذا لنشاطك؟</h2>
+        <p>أرسل لنا نوع نشاطك وأكثر الأسئلة اللي توصلك، ونرجع لك بتجربة على أسئلتك أنت.</p>
+        <div class="cta-row">
+          <a class="btn btn-sun" href="#" data-placeholder="contact">تواصل معنا</a>
+          <a class="btn btn-ghost" href="#demo">جرّب المحادثة مرة ثانية</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 
-  <footer>«عيادة لمسة» نشاط وهمي لأغراض العرض فقط.</footer>
-</div>
+<footer class="wrap"><span>مساعد واتساب للعيادات والمتاجر</span><span>«عيادة لمسة» نشاط وهمي لأغراض العرض فقط.</span></footer>
 
 <script>
+const $ = id => document.getElementById(id);
 const newId = () => "web-" + Math.random().toString(36).slice(2, 8);
-let uid = newId();
-const log = document.getElementById("log"), input = document.getElementById("t");
-const chips = [...document.querySelectorAll(".chip")];
-const inbox = document.getElementById("inbox"), inboxEmpty = document.getElementById("inbox-empty");
-let busy = false;
+let uid = newId(), busy = false, custN = 0, custName = {};
+const log = $("log"), input = $("t"), chips = [...document.querySelectorAll(".chip")];
+const now = () => new Date().toLocaleTimeString("ar", { hour: "numeric", minute: "2-digit" });
+const stats = { msg: 6, auto: 4, book: 1, hand: 1 };
 
+function cust(id) { return custName[id] || (custName[id] = "عميل " + (++custN)); }
 function add(text, who, note) {
   const d = document.createElement("div");
   d.className = "msg " + who; d.textContent = text;
   if (note) { const s = document.createElement("span"); s.className = "note"; s.textContent = note; d.appendChild(s); }
+  const t = document.createElement("time"); t.textContent = now(); d.appendChild(t);
   log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
 }
-function toStaff(text) {
-  inboxEmpty.textContent = "محادثات بانتظار فريقك:";
-  const li = document.createElement("li");
-  const t = new Date().toLocaleTimeString("ar", { hour: "numeric", minute: "2-digit" });
-  li.innerHTML = "<div><b></b><span></span></div>";
-  li.querySelector("b").textContent = "عميل من الموقع، " + t;
-  li.querySelector("span").textContent = "«" + text + "»";
-  inbox.prepend(li);
+function row(tbody, cells, fresh, key) {
+  if (key) { const old = $(tbody).querySelector('tr[data-k="' + key + '"]'); if (old) old.remove(); }
+  const tr = document.createElement("tr"); if (fresh) tr.className = "new"; if (key) tr.dataset.k = key;
+  cells.forEach(c => { const td = document.createElement("td"); if (c instanceof Node) td.appendChild(c); else td.textContent = c; tr.appendChild(td); });
+  $(tbody).prepend(tr);
 }
+function status(kind, text) { const s = document.createElement("span"); s.className = "st " + kind; s.textContent = text; return s; }
+function sample(text) { const f = document.createDocumentFragment(); f.append(text + " "); const s = document.createElement("span"); s.className = "sample"; s.textContent = "(مثال)"; f.append(s); return f; }
+function paint(flash) {
+  $("kMsg").querySelector("b").textContent = stats.msg;
+  $("kAuto").querySelector("b").textContent = stats.auto;
+  $("kBook").querySelector("b").textContent = stats.book;
+  $("kHand").querySelector("b").textContent = stats.hand;
+  $("cBook").textContent = stats.book; $("cHand").textContent = stats.hand;
+  if (flash) { const k = $(flash); k.classList.remove("flash"); void k.offsetWidth; k.classList.add("flash"); }
+}
+function bump(id, text) { const f = $(id); if (text) $(id + "T").textContent = text; f.classList.remove("bump"); void f.offsetWidth; f.classList.add("bump"); }
+
+// sample rows so the dashboard is never empty
+row("bOver", ["9:12 ص", sample("نورة"), "كم سعر الهيدرافيشل؟", status("bot", "رد المساعد")]);
+row("bOver", ["9:40 ص", sample("فهد"), "ابي موعد ليزر الأحد", status("ok", "تم الحجز")]);
+row("bOver", ["10:05 ص", sample("ريم"), "عندي حساسية من الكريم", status("wait", "بانتظار موظف")]);
+row("bHand", ["10:05 ص", sample("ريم"), "عندي حساسية من الكريم", status("wait", "افتح المحادثة")]);
+row("bBook", [sample("BK-41A7"), "ليزر إزالة الشعر، الأحد 6 المساء، فهد", status("ok", "مؤكد")]);
+[["9:12 ص", "نورة", "كم سعر الهيدرافيشل؟"], ["9:12 ص", "المساعد", "الهيدرافيشل 450 ريال للجلسة."], ["9:40 ص", "فهد", "ابي موعد ليزر الأحد"]].forEach(r => row("bConv", [r[0], sample(r[1]), r[2]]));
+paint();
+
 async function send(text) {
   text = text.trim(); if (!text || busy) return;
   busy = true; chips.forEach(c => c.disabled = true);
   add(text, "me"); input.value = "";
-  const wait = add("يكتب…", "bot typing");
+  const who = cust(uid), t = now();
+  stats.msg++; row("bConv", [t, who, text], true); paint("kMsg");
+  const wait = document.createElement("div"); wait.className = "msg bot typing"; wait.setAttribute("aria-label", "المساعد يكتب");
+  wait.innerHTML = "<span></span><span></span><span></span>"; log.appendChild(wait); log.scrollTop = log.scrollHeight;
   try {
     const r = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: uid, text }) });
     if (!r.ok) throw new Error();
     const j = await r.json();
+    await new Promise(res => setTimeout(res, 350));
     wait.remove();
-    add(j.reply, "bot", j.handoff ? "حوّلناك لموظف، بيرد عليك قريب" : "");
-    if (j.handoff) toStaff(text);
+    add(j.reply, "bot", j.handoff ? "تم تحويل المحادثة لموظف" : "");
+    row("bConv", [now(), "المساعد", j.reply], true);
+    const booked = /BK-[A-Z0-9]+/.exec(j.reply);
+    if (j.handoff) {
+      stats.hand++;
+      row("bHand", [t, who, text, status("wait", "افتح المحادثة")], true);
+      row("bOver", [t, who, text, status("wait", "بانتظار موظف")], true, uid);
+      paint("kHand"); bump("fHand", text.length > 28 ? text.slice(0, 28) + "…" : text);
+    } else {
+      stats.auto++;
+      if (booked) {
+        stats.book++;
+        const detail = j.reply.replace(/^.*?✅\s*/, "").split(". رقم الحجز")[0];
+        row("bBook", [booked[0], detail, status("ok", "مؤكد")], true);
+        row("bOver", [t, who, text, status("ok", "تم الحجز")], true, uid);
+        paint("kBook"); bump("fBook", detail.length > 30 ? detail.slice(0, 30) + "…" : detail);
+      } else {
+        row("bOver", [t, who, text, status("bot", "رد المساعد")], true, uid);
+        paint("kAuto");
+      }
+    }
   } catch (e) {
     wait.remove();
     add("ما قدرنا نوصل للمساعد الحين. تأكد من الاتصال وجرّب مرة ثانية.", "bot");
@@ -309,8 +636,23 @@ async function send(text) {
 }
 // each suggestion starts a fresh conversation, so an unfinished booking does not swallow the next one
 chips.forEach(c => c.addEventListener("click", () => { if (!busy) { uid = newId(); send(c.textContent); } }));
-document.getElementById("f").addEventListener("submit", e => { e.preventDefault(); send(input.value); });
+$("f").addEventListener("submit", e => { e.preventDefault(); send(input.value); });
 add("هلا والله! أنا مساعد عيادة لمسة. اسألني عن الأسعار، أو احجز موعد، أو تابع طلبك.", "bot");
+
+// dashboard tabs (keyboard: arrows move between tabs)
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+const titles = { "t-over": "نظرة عامة على اليوم", "t-hand": "محادثات بانتظار موظف", "t-book": "الحجوزات", "t-conv": "كل المحادثات" };
+function pick(tab, focus) {
+  tabs.forEach(b => { const on = b === tab; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; $(b.getAttribute("aria-controls")).classList.toggle("on", on); });
+  $("mainTitle").textContent = titles[tab.id]; if (focus) tab.focus();
+}
+tabs.forEach((b, i) => {
+  b.addEventListener("click", () => pick(b));
+  b.addEventListener("keydown", e => {
+    const d = { ArrowDown: 1, ArrowLeft: 1, ArrowUp: -1, ArrowRight: -1 }[e.key];
+    if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); }
+  });
+});
 </script>
 </body>
 </html>
