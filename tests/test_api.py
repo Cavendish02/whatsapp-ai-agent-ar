@@ -98,3 +98,9 @@ def test_chatwoot_bot_replies_and_hands_off(monkeypatch):
     calls.clear()
     ev["conversation"]["status"] = "open"  # a human owns it now: bot stays silent
     assert client.post("/chatwoot/bot", json=ev).json()["skipped"] and calls == []
+
+
+def test_index_serves_product_page():
+    r = client.get("/")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+    assert 'dir="rtl"' in r.text and "/chat" in r.text

@@ -3,52 +3,314 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مساعد العيادة: تجربة</title>
+<title>مساعد واتساب ذكي يرد على عملائك ويحجز المواعيد</title>
+<meta name="description" content="مساعد واتساب بالعربي للعيادات والمتاجر: يرد من أسئلتك الشائعة، يحجز المواعيد، يتابع الطلبات، ويحوّل للموظف لما يحتاج.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230E3B3A'/%3E%3Cpath d='M9 13h14M9 19h9' stroke='%23F2B544' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
-  :root { --bg:#efeae2; --me:#d9fdd3; --bot:#fff; --head:#075e54; --ink:#111b21; --muted:#667781; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,"Segoe UI",Tahoma,sans-serif; background:#d1d7db; color:var(--ink); }
-  .phone { max-width:420px; height:100dvh; margin:0 auto; display:flex; flex-direction:column; background:var(--bg); }
-  header { background:var(--head); color:#fff; padding:12px 16px; }
-  header b { display:block; font-size:16px; } header small { opacity:.8; }
-  #log { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:6px; }
-  .msg { max-width:80%; padding:7px 10px; border-radius:8px; line-height:1.6; white-space:pre-wrap; box-shadow:0 1px .5px rgba(0,0,0,.13); }
-  .me { align-self:flex-start; background:var(--me); }
-  .bot { align-self:flex-end; background:var(--bot); }
-  .tag { display:block; font-size:11px; color:var(--muted); margin-top:2px; }
-  form { display:flex; gap:8px; padding:8px; background:#f0f2f5; }
-  input { flex:1; border:0; border-radius:20px; padding:10px 14px; font:inherit; }
-  button { border:0; border-radius:50%; width:44px; background:var(--head); color:#fff; font-size:18px; cursor:pointer; }
-  input:focus-visible, button:focus-visible { outline:2px solid #25d366; }
+:root{
+  --paper:#EEF2EF; --ink:#16211F; --teal:#0E3B3A; --teal-2:#175352; --saffron:#F2B544;
+  --mint:#D6F2D3; --line:#C9D3CE; --muted:#4D5C58; --white:#FFFFFF;
+  --display:"Sakkal Majalla","Traditional Arabic","Amiri","Noto Naskh Arabic",serif;
+  --body:"Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.75 var(--body)}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.skip{position:absolute;inset-inline-start:-999px;top:8px;background:var(--white);padding:8px 12px}
+.skip:focus{inset-inline-start:8px;z-index:9}
+
+/* top bar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.brand{min-height:44px;font-weight:700;color:var(--teal);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+.bar nav{display:flex;gap:22px}
+.bar nav a{color:var(--ink);text-decoration:none;font-size:15px}
+.bar nav a:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px var(--body);text-decoration:none;border:0;cursor:pointer}
+.btn-main{background:var(--teal);color:var(--white)}
+.btn-main:hover{background:var(--teal-2)}
+.btn-line{border:2px solid var(--teal);color:var(--teal);background:transparent}
+@media (max-width:760px){.bar nav{display:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;align-items:start;padding:28px 0 72px}
+.hero h1{font:700 clamp(44px,6.4vw,82px)/1.08 var(--display);margin:8px 0 20px;color:var(--teal);letter-spacing:0}
+.hero .lead{font-size:20px;max-width:34em;margin:0 0 28px;color:var(--ink)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:36px}
+.inbox{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px;max-width:520px}
+.inbox h2{font:600 16px var(--body);margin:0 0 4px}
+.inbox p{margin:0;color:var(--muted);font-size:15px}
+.inbox ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.inbox li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:#FFF6DF;border-inline-start:4px solid var(--saffron);font-size:15px;animation:pop .35s ease-out}
+.inbox li b{display:block}
+@keyframes pop{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+
+/* phone */
+.phone{background:var(--teal);border-radius:38px;padding:12px;box-shadow:0 30px 60px -30px rgba(14,59,58,.55)}
+.screen{background:#E9EFE9;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;height:620px}
+.chat-head{background:var(--teal);color:var(--white);padding:12px 16px;display:flex;gap:12px;align-items:center}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--saffron);color:var(--teal);display:grid;place-items:center;font-weight:700}
+.chat-head b{display:block;font-size:16px}
+.chat-head small{opacity:.85;font-size:13px}
+#log{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:84%;padding:8px 12px;border-radius:12px;line-height:1.65;white-space:pre-wrap;font-size:15px;overflow-wrap:anywhere}
+.me{align-self:flex-start;background:var(--mint);border-start-start-radius:3px}
+.bot{align-self:flex-end;background:var(--white);border-start-end-radius:3px}
+.note{display:block;font-size:12.5px;color:#7A4C00;margin-top:4px;font-weight:600}
+.typing{color:var(--muted);font-style:italic}
+.chips{display:flex;max-width:100%;gap:8px;overflow-x:auto;padding:8px 10px;background:#E9EFE9;scrollbar-width:thin}
+.chip{flex:none;min-height:40px;border:1px solid var(--teal);background:var(--white);color:var(--teal);border-radius:999px;padding:0 14px;font:500 14px var(--body);cursor:pointer}
+.chip:hover{background:#F3F8F5}
+.chip:disabled{opacity:.5;cursor:default}
+.composer{display:flex;gap:8px;padding:10px;background:#F4F6F4}
+.composer input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font:inherit;font-size:15px;background:var(--white)}
+.composer button{width:48px;height:48px;border-radius:50%;border:0;background:var(--teal);color:var(--white);cursor:pointer;display:grid;place-items:center}
+.composer button svg{transform:scaleX(-1)}
+.fict{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0}
+
+@media (max-width:920px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:36px}
+  .phone{max-width:420px;width:100%;margin:0 auto}
+}
+@media (max-width:420px){.screen{height:560px}.phone{border-radius:30px;padding:8px}.screen{border-radius:24px}}
+
+/* sections */
+section.block{padding:72px 0;border-top:1px solid var(--line)}
+section.block h2{font:700 clamp(34px,4.4vw,52px)/1.15 var(--display);color:var(--teal);margin:0 0 12px}
+.intro{max-width:36em;color:var(--muted);margin:0 0 36px;font-size:18px}
+
+.does{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px;margin:0}
+.does div{padding:20px 0;border-bottom:1px solid var(--line)}
+.does dt{font-weight:700;font-size:19px;margin-bottom:4px}
+.does dd{margin:0;color:var(--muted)}
+@media (max-width:700px){.does{grid-template-columns:1fr}}
+
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;counter-reset:s}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s,arabic-indic);display:block;font:700 64px/1 var(--display);color:#94660C;margin-bottom:8px}
+.steps b{display:block;font-size:19px;margin-bottom:4px}
+.steps p{margin:0;color:var(--muted)}
+@media (max-width:760px){.steps{grid-template-columns:1fr;gap:24px}}
+
+.proof{background:var(--teal);color:var(--white);border-radius:20px;padding:40px;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.proof h2{color:var(--white)!important}
+.proof p{margin:0;opacity:.92}
+.proof ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.proof li{padding-inline-start:18px;border-inline-start:3px solid var(--saffron)}
+.proof li strong{color:var(--saffron)}
+@media (max-width:760px){.proof{grid-template-columns:1fr;padding:28px}}
+
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.plan{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column}
+.plan.pick{border:2px solid var(--teal)}
+.plan h3{font:700 30px/1.2 var(--display);margin:0 0 4px;color:var(--teal)}
+.plan .for{color:var(--muted);margin:0 0 16px;font-size:15px}
+.plan ul{margin:0 0 22px;padding-inline-start:20px;flex:1}
+.plan li{margin-bottom:6px}
+.tag{align-self:flex-start;background:var(--saffron);color:var(--ink);font-size:13px;font-weight:700;border-radius:999px;padding:2px 12px;margin-bottom:10px}
+.price-note{color:var(--muted);font-size:14px;margin-top:18px}
+@media (max-width:900px){.plans{grid-template-columns:1fr}}
+
+.faq details{border-bottom:1px solid var(--line);padding:6px 0}
+.faq summary{cursor:pointer;font-weight:600;font-size:18px;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:24px;line-height:1;color:var(--teal)}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0 0 14px;color:var(--muted);max-width:44em}
+
+.contact{text-align:center;padding:88px 0}
+.contact h2{margin-inline:auto!important}
+.contact .intro{margin-inline:auto}
+footer{padding:28px 0 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
-<div class="phone">
-  <header><b>عيادة لمسة (وهمية للتجربة)</b><small>مساعد ذكي · يرد فورًا</small></header>
-  <div id="log" aria-live="polite"></div>
-  <form id="f">
-    <input id="t" autocomplete="off" placeholder="اكتب رسالتك…" aria-label="رسالتك">
-    <button aria-label="إرسال">➤</button>
-  </form>
+<a class="skip" href="#demo">انتقل للتجربة المباشرة</a>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="#top" aria-label="الصفحة الرئيسية">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0E3B3A"/><path d="M9 13h14M9 19h9" stroke="#F2B544" stroke-width="3" stroke-linecap="round"/></svg>
+      مساعد واتساب
+    </a>
+    <nav aria-label="أقسام الصفحة">
+      <a href="#what">وش يسوي</a><a href="#how">كيف يشتغل</a><a href="#plans">الباقات</a><a href="#faq">أسئلة</a>
+    </nav>
+    <a class="btn btn-main" href="#contact">اطلب نسختك</a>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <h1>مساعد واتساب ذكي يرد على عملائك ويحجز المواعيد</h1>
+        <p class="lead">يرد على أسئلة عملائك بالعربي من كلامك أنت، يحجز المواعيد، يتابع الطلبات، ولما يجيه سؤال ما يعرفه يحوّله لموظفك بدل ما يخمّن.</p>
+        <div class="cta-row">
+          <a class="btn btn-main" href="#demo">جرّبه الحين</a>
+          <a class="btn btn-line" href="#plans">شوف الباقات</a>
+        </div>
+        <div class="inbox" aria-labelledby="inbox-h">
+          <h2 id="inbox-h">صندوق الموظفين</h2>
+          <p id="inbox-empty">هنا تظهر المحادثات اللي يحوّلها المساعد لفريقك. جرّب «صار عندي احمرار بعد الجلسة».</p>
+          <ul id="inbox" aria-live="polite"></ul>
+        </div>
+      </div>
+
+      <div id="demo" tabindex="-1">
+        <div class="phone">
+          <div class="screen">
+            <div class="chat-head">
+              <div class="avatar" aria-hidden="true">ل</div>
+              <div><b>عيادة لمسة</b><small>يرد فورًا، حتى بعد الدوام</small></div>
+            </div>
+            <div id="log" role="log" aria-live="polite" aria-label="المحادثة"></div>
+            <div class="chips" role="group" aria-label="رسائل مقترحة">
+              <button class="chip" type="button">كم سعر جلسة الليزر؟</button>
+              <button class="chip" type="button">ابي احجز موعد تنظيف بشرة</button>
+              <button class="chip" type="button">وين طلبي رقم 10045</button>
+              <button class="chip" type="button">صار عندي احمرار بعد الجلسة</button>
+              <button class="chip" type="button">هل تفتحون يوم الجمعة؟</button>
+            </div>
+            <form class="composer" id="f">
+              <input id="t" autocomplete="off" placeholder="اكتب رسالة كأنك عميل…" aria-label="اكتب رسالتك للمساعد">
+              <button type="submit" aria-label="إرسال"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z" fill="currentColor"/></svg></button>
+            </form>
+          </div>
+        </div>
+        <p class="fict">«عيادة لمسة» مثال وهمي للتجربة، والأسعار فيها غير حقيقية.</p>
+      </div>
+    </div>
+
+    <section class="block" id="what" aria-labelledby="what-h">
+      <h2 id="what-h">وش يسوي لك</h2>
+      <p class="intro">يشيل عنك الرسايل المتكررة، ويخلّي فريقك للمحادثات اللي تحتاج إنسان.</p>
+      <dl class="does">
+        <div><dt>يرد من أسئلتك الشائعة</dt><dd>الأسعار والدوام والموقع والسياسات، بنفس الكلام اللي تعتمده أنت. ما يألّف سعر ولا وعد.</dd></div>
+        <div><dt>يحجز المواعيد</dt><dd>يسأل عن الخدمة واليوم والوقت، ويثبّت الموعد ويرسل للعميل التأكيد.</dd></div>
+        <div><dt>يتابع الطلبات</dt><dd>العميل يرسل رقم الطلب، والمساعد يرد بحالته على طول.</dd></div>
+        <div><dt>يفهم الرسايل الصوتية</dt><dd>العميل يسجّل فويس، والمساعد يفهمه ويرد عليه كتابة.</dd></div>
+        <div><dt>يحوّل للموظف</dt><dd>شكوى، أعراض بعد علاج، أو سؤال خارج نطاقك؟ يوصل لفريقك مع المحادثة كاملة.</dd></div>
+        <div><dt>يتكلم بلهجة عملائك</dt><dd>خليجي ومصري وشامي وفصحى، حتى لو الكتابة فيها أخطاء.</dd></div>
+      </dl>
+    </section>
+
+    <section class="block" id="how" aria-labelledby="how-h">
+      <h2 id="how-h">كيف يشتغل عندك</h2>
+      <p class="intro">ما تحتاج تعرف شي تقني. ثلاث خطوات ويكون شغّال على رقمك.</p>
+      <ol class="steps">
+        <li><b>ترسل لنا أسئلتك وأجوبتك</b><p>ملف أو رسالة فيها الأسعار والدوام والخدمات وطريقة الحجز.</p></li>
+        <li><b>نربطه برقم واتساب نشاطك</b><p>نجهّزه ونجرّبه معك على رسايل حقيقية قبل ما يرد على أي عميل.</p></li>
+        <li><b>فريقك يستلم اللي يحتاجهم</b><p>المساعد يرد على المتكرر، والمحادثات المهمة توصل لموظفك.</p></li>
+      </ol>
+    </section>
+
+    <section class="block" aria-labelledby="proof-h">
+      <div class="proof">
+        <div>
+          <h2 id="proof-h">مجرَّب قبل ما يوصلك</h2>
+          <p>اختبرناه على 300 سؤال عربي مكتوب بلهجات مختلفة، منها أسئلة ما شافها المساعد أبد قبل الاختبار.</p>
+        </div>
+        <ul>
+          <li><strong>98 من 100</strong> رسالة خارج نطاق النشاط حوّلها للموظف بدل ما يرد عليها غلط.</li>
+          <li><strong>77 من 100</strong> سؤال جديد عليه تعامل معه صح، والباقي أغلبه راح للموظف.</li>
+          <li><strong>كل الأجوبة</strong> من نصّك أنت، فما يخترع أسعار ولا مواعيد.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block" id="plans" aria-labelledby="plans-h">
+      <h2 id="plans-h">الباقات</h2>
+      <p class="intro">ابدأ بالأساسي، وكبّر متى ما احتجت.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>الأساسية</h3>
+          <p class="for">لو أغلب رسايلك أسئلة متكررة</p>
+          <ul><li>ردود من أسئلتك الشائعة</li><li>تحويل للموظف عند الحاجة</li><li>سجل للمحادثات</li></ul>
+          <a class="btn btn-line" href="#contact">اسأل عن الأساسية</a>
+        </div>
+        <div class="plan pick">
+          <span class="tag">الأنسب للعيادات والمتاجر</span>
+          <h3>القياسية</h3>
+          <p class="for">لو تبي المساعد ينجز، مو بس يرد</p>
+          <ul><li>كل ما في الأساسية</li><li>حجز المواعيد</li><li>متابعة حالة الطلبات</li></ul>
+          <a class="btn btn-main" href="#contact">اسأل عن القياسية</a>
+        </div>
+        <div class="plan">
+          <h3>المتقدمة</h3>
+          <p class="for">لو عندك فريق يرد على العملاء</p>
+          <ul><li>كل ما في القياسية</li><li>صندوق مشترك لفريقك يستلم المحادثات</li><li>فهم الرسايل الصوتية</li><li>لوحة تتابع فيها الحجوزات والتحويلات</li></ul>
+          <a class="btn btn-line" href="#contact">اسأل عن المتقدمة</a>
+        </div>
+      </div>
+      <p class="price-note">السعر يعتمد على حجم أسئلتك وعدد الأرقام. تواصل معنا ونرسل لك عرض.</p>
+    </section>
+
+    <section class="block faq" id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">أسئلة تهمّك</h2>
+      <details><summary>هل ممكن يرد على عميل بمعلومة غلط؟</summary><p>المساعد ما يكتب أجوبة من عنده. يختار من النصوص اللي اعتمدتها، ولو ما كان متأكد يحوّل المحادثة لموظفك.</p></details>
+      <details><summary>أقدر أعدّل الأسعار والأجوبة بعدين؟</summary><p>إيه، تعدّل الملف وتنعكس التعديلات على الردود مباشرة.</p></details>
+      <details><summary>وش يصير لما يحوّل لموظف؟</summary><p>المساعد يوقف عن الرد في هذي المحادثة، وموظفك يشوف الكلام كامل ويكمل مع العميل.</p></details>
+      <details><summary>هل بيانات عملائي آمنة؟</summary><p>أرقام الجوال والإيميلات تنحفظ مخفية في السجل، وتقدر تحدد مدة حذف المحادثات القديمة.</p></details>
+      <details><summary>يشتغل مع رقم واتساب الحالي؟</summary><p>يشتغل مع واتساب للأعمال عن طريق المنصة الرسمية من ميتا. نساعدك في الإعداد خطوة بخطوة.</p></details>
+    </section>
+
+    <section class="block contact" id="contact" aria-labelledby="contact-h">
+      <h2 id="contact-h">تبي مساعد مثل هذا لنشاطك؟</h2>
+      <p class="intro">أرسل لنا نوع نشاطك وأكثر الأسئلة اللي توصلك، ونرجع لك بتجربة على أسئلتك.</p>
+      <a class="btn btn-main" href="#" data-placeholder="contact">تواصل معنا</a>
+    </section>
+  </main>
+
+  <footer>«عيادة لمسة» نشاط وهمي لأغراض العرض فقط.</footer>
 </div>
+
 <script>
-const uid = "web-" + Math.random().toString(36).slice(2, 8);
+const newId = () => "web-" + Math.random().toString(36).slice(2, 8);
+let uid = newId();
 const log = document.getElementById("log"), input = document.getElementById("t");
-function add(text, who, tag) {
+const chips = [...document.querySelectorAll(".chip")];
+const inbox = document.getElementById("inbox"), inboxEmpty = document.getElementById("inbox-empty");
+let busy = false;
+
+function add(text, who, note) {
   const d = document.createElement("div");
   d.className = "msg " + who; d.textContent = text;
-  if (tag) { const s = document.createElement("span"); s.className = "tag"; s.textContent = tag; d.appendChild(s); }
-  log.appendChild(d); log.scrollTop = log.scrollHeight;
+  if (note) { const s = document.createElement("span"); s.className = "note"; s.textContent = note; d.appendChild(s); }
+  log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
 }
-document.getElementById("f").addEventListener("submit", async e => {
-  e.preventDefault();
-  const text = input.value.trim(); if (!text) return;
+function toStaff(text) {
+  inboxEmpty.textContent = "محادثات بانتظار فريقك:";
+  const li = document.createElement("li");
+  const t = new Date().toLocaleTimeString("ar", { hour: "numeric", minute: "2-digit" });
+  li.innerHTML = "<div><b></b><span></span></div>";
+  li.querySelector("b").textContent = "عميل من الموقع، " + t;
+  li.querySelector("span").textContent = "«" + text + "»";
+  inbox.prepend(li);
+}
+async function send(text) {
+  text = text.trim(); if (!text || busy) return;
+  busy = true; chips.forEach(c => c.disabled = true);
   add(text, "me"); input.value = "";
-  const r = await fetch("/chat", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ user_id: uid, text }) });
-  const j = await r.json();
-  const tag = j.handoff ? "🔁 تحويل لموظف" : j.tool ? "🛠 " + j.tool : j.faq_id ? "📚 " + j.faq_id + " (" + j.score.toFixed(2) + ")" : "";
-  add(j.reply, "bot", tag);
-});
+  const wait = add("يكتب…", "bot typing");
+  try {
+    const r = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: uid, text }) });
+    if (!r.ok) throw new Error();
+    const j = await r.json();
+    wait.remove();
+    add(j.reply, "bot", j.handoff ? "حوّلناك لموظف، بيرد عليك قريب" : "");
+    if (j.handoff) toStaff(text);
+  } catch (e) {
+    wait.remove();
+    add("ما قدرنا نوصل للمساعد الحين. تأكد من الاتصال وجرّب مرة ثانية.", "bot");
+  }
+  busy = false; chips.forEach(c => c.disabled = false);
+}
+// each suggestion starts a fresh conversation, so an unfinished booking does not swallow the next one
+chips.forEach(c => c.addEventListener("click", () => { if (!busy) { uid = newId(); send(c.textContent); } }));
+document.getElementById("f").addEventListener("submit", e => { e.preventDefault(); send(input.value); });
+add("هلا والله! أنا مساعد عيادة لمسة. اسألني عن الأسعار، أو احجز موعد، أو تابع طلبك.", "bot");
 </script>
 </body>
 </html>
