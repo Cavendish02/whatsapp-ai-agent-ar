@@ -8,6 +8,8 @@
 | --- | --- |
 | ![Product page with live chat demo](docs/screenshot-desktop.jpg) | ![Live chat demo on a phone](docs/screenshot-mobile.jpg) |
 
+![Owner dashboard that fills in live from the demo chat](docs/screenshot-dashboard.jpg)
+
 <!-- Demo video: record with docs/demo-script.md and add docs/demo.gif here -->
 
 The demo business, «عيادة لمسة», is **fictional** (a skincare clinic with an online shop, 30 FAQs, made-up prices).
@@ -51,7 +53,7 @@ Voice note ─▶ faster-whisper (local) ─────────────
 - **Human handoff.** Complaints, symptoms and low-confidence messages go to staff. With **Chatwoot** the conversation moves to the agents' queue with full history and the bot stays silent.
 - **n8n.** `n8n/whatsapp-assistant-api.workflow.json` calls this engine; `n8n/whatsapp-assistant.workflow.json` is a standalone version with the logic in one Code node.
 - **Security and privacy.** Meta signature check, duplicate-delivery protection, admin endpoints behind `ADMIN_TOKEN`, phone/email masking in logs, `RETENTION_DAYS` purge, CI with **gitleaks**.
-- **Product demo.** A static Arabic (RTL) product page with a live chat demo wired to `/chat`, served by FastAPI at `/`.
+- **Product demo.** A static Arabic (RTL) product page served by FastAPI at `/`: a live chat wired to `/chat`, and an owner dashboard (conversations, bookings, staff queue) that fills in from the demo as you chat.
 
 ## Lessons learned
 - **Never tune on the test set.** v0.1 scored 86/100 on the questions it was tuned on and 78 on fresh ones. That gap is why the hidden set exists.
