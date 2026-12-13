@@ -1,8 +1,26 @@
-# Arabic WhatsApp AI assistant
+<p align="center">
+  <img src="docs/logo.svg" width="96" alt="Raddad logo">
+</p>
 
-[![ci](https://github.com/Cavendish02/whatsapp-ai-agent-ar/actions/workflows/ci.yml/badge.svg)](https://github.com/Cavendish02/whatsapp-ai-agent-ar/actions/workflows/ci.yml)
+<h1 align="center">Raddad · ردّاد</h1>
 
-**A WhatsApp assistant for clinics and online stores that answers customers in Arabic from the business's own FAQ, books appointments, tracks orders, understands voice notes, and hands the conversation to staff when it isn't sure.**
+<p align="center">
+  <b>An Arabic WhatsApp assistant for clinics and online stores.</b><br>
+  Answers from the business's own FAQ, books appointments, tracks orders, understands voice notes,<br>
+  and hands the conversation to staff when it isn't sure.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Cavendish02/whatsapp-ai-agent-ar/actions/workflows/ci.yml"><img src="https://github.com/Cavendish02/whatsapp-ai-agent-ar/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/python-3.12-0E3B3A" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/FastAPI-n8n-0E3B3A" alt="FastAPI and n8n">
+  <img src="https://img.shields.io/badge/Arabic-RTL-F2B544" alt="Arabic RTL">
+  <img src="https://img.shields.io/badge/license-MIT-0E3B3A" alt="MIT license">
+</p>
+
+<p align="center">
+  <!-- LIVE_DEMO --> <a href="#run-it">Run it</a> · <a href="#results">Results</a> · <a href="#how-it-works">How it works</a> · <a href="eval/results.md">Full evaluation</a>
+</p>
 
 | Desktop | Mobile |
 | --- | --- |
@@ -69,6 +87,7 @@ pytest                                # tests
 python -m eval.run_eval               # dev / hidden / MASSIVE tables
 ```
 `ENGINE=tfidf` starts instantly with no model download. The default `ENGINE=hybrid` downloads GATE-AraBert (~540 MB) and MASSIVE train (~1 MB) on first start.
+**Deploy the public demo to Vercel:** `sh deploy/vercel/build.sh --prod` bundles only the page and `/chat` with the light engine (no webhooks or admin routes).
 Or run `docker compose up` for the API and n8n. Deployment, WhatsApp test number and Chatwoot setup: [docs/deploy.md](docs/deploy.md).
 
 ## Author
