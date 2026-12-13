@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.0 (13 Dec 2026)
+- **Brand:** product named Raddad (ردّاد), with a logo.
+- **Product page:** Arabic (RTL) landing page with a live chat demo, plus an owner dashboard that fills in from the demo.
+- **Cloud LLM router:** any OpenAI-compatible API (Groq free tier by default) or local Ollama. Picks a tool only for uncertain messages and never writes the reply. Falls back to the engine's own decision if the API fails. Hidden set 88/100, confident wrong answers 6 (see `eval/results.md`).
+- **Live demo on Vercel:** slim bundle (`deploy/vercel/`) exposing only the page and `/chat`.
+
 ## v1.0.0 (12 Dec 2026)
 - **Production basics:**
   - Meta webhook signature check.
