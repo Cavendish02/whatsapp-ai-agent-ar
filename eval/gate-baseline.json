@@ -1,0 +1,33 @@
+{
+  "n": 300,
+  "overall": {
+    "n": 300,
+    "exact": 0.86
+  },
+  "slices": {
+    "category=booking": {
+      "n": 30,
+      "exact": 0.9333
+    },
+    "category=faq": {
+      "n": 115,
+      "exact": 0.7391
+    },
+    "category=handoff": {
+      "n": 135,
+      "exact": 0.9481
+    },
+    "category=order": {
+      "n": 20,
+      "exact": 0.85
+    },
+    "set=dev": {
+      "n": 200,
+      "exact": 0.8
+    },
+    "set=massive": {
+      "n": 100,
+      "exact": 0.98
+    }
+  }
+}
