@@ -47,8 +47,8 @@ def judge(expected, r):
 
 
 def evaluate(agent, rows):
-    per, errors, confident_wrong = defaultdict(lambda: [0, 0]), [], 0
-    for row in rows:
+    per, errors, confident_wrong, preds = defaultdict(lambda: [0, 0]), [], 0, []
+    for i, row in enumerate(rows):
         r = agent.classify(row["q"])
         cat = row["expected"].split(":")[0]
         ok = judge(row["expected"], r)
@@ -59,8 +59,14 @@ def evaluate(agent, rows):
                 confident_wrong += 1
             got = f"{r.intent}:{r.faq_id}" if r.intent in ("faq", "handoff_low_confidence") else r.intent
             errors.append((row["q"], row["expected"], got, r.score))
+        # the label the gate compares: the expected one when the judge accepts, else what the agent did
+        pred = row["expected"] if ok else (f"{r.intent}:{r.faq_id}" if r.intent == "faq" else
+                                           "handoff" if r.handoff else r.tool or r.intent)
+        preds.append({"id": row.get("id", i), "slices": {"category": cat}, "expected": row["expected"],
+                      "predicted": pred, "confident_wrong": int(not ok and not r.handoff)})
     correct = sum(v[0] for v in per.values())
-    return {"per": per, "correct": correct, "total": len(rows), "confident_wrong": confident_wrong, "errors": errors}
+    return {"per": per, "correct": correct, "total": len(rows), "confident_wrong": confident_wrong, "errors": errors,
+            "preds": preds}
 
 
 def main():
@@ -70,6 +76,8 @@ def main():
     ap.add_argument("--threshold", type=float, default=0.35, help="tfidf engine only")
     ap.add_argument("--show-errors", action="store_true")
     ap.add_argument("--min-dev", type=float, default=None)
+    ap.add_argument("--predictions", type=Path, default=None,
+                    help="write per-row predictions JSONL for arabic-eval-gate (never includes the hidden set)")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -101,6 +109,15 @@ def main():
             print(f"\n### Errors: {n}\n| Question | Expected | Got | Score |\n| --- | --- | --- | --- |")
             for q, e, g, s in res["errors"]:
                 print(f"| {q} | {e} | {g} | {'' if s is None else f'{s:.2f}'} |")
+
+    if a.predictions:
+        with a.predictions.open("w", encoding="utf-8") as f:
+            for n, res in results.items():
+                if n == "hidden":
+                    continue  # hidden rows would expose its errors
+                for p in res["preds"]:
+                    p = {**p, "id": f"{n}-{p['id']}", "slices": {**p["slices"], "set": n}}
+                    f.write(json.dumps(p, ensure_ascii=False) + "\n")
 
     if a.min_dev is not None and "dev" in results:
         acc = results["dev"]["correct"] / results["dev"]["total"]
