@@ -1,5 +1,8 @@
 name: ci
 on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+  pull-requests: write
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -9,7 +12,18 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt
       - run: pytest -q
-      - run: python -m eval.run_eval --min-dev 0.78   # fails CI if accuracy regresses
+      - run: python -m eval.run_eval --min-dev 0.78 --predictions predictions.jsonl  # fails CI if accuracy regresses
+      - name: Eval gate vs committed baseline (per category and set, comments on the PR)
+        uses: Cavendish02/arabic-eval-gate@v1
+        with:
+          predictions: predictions.jsonl
+          metrics: exact
+          baseline: eval/gate-baseline.json
+          write-baseline: gate-baseline.new.json
+          title: Routing eval (dev + MASSIVE out-of-scope; hidden set never shown)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: eval-gate, path: "gate-baseline.new.json" }
   gitleaks:
     runs-on: ubuntu-latest
     steps:
