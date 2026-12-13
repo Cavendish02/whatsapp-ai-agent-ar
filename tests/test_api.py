@@ -104,3 +104,7 @@ def test_index_serves_product_page():
     r = client.get("/")
     assert r.status_code == 200 and "text/html" in r.headers["content-type"]
     assert 'dir="rtl"' in r.text and "/chat" in r.text
+
+
+def test_static_logo():
+    assert client.get("/static/logo.svg").status_code == 200

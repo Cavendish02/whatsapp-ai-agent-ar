@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import chatwoot
@@ -16,7 +17,8 @@ from .whatsapp import download_media, parse_messages, send_text
 
 ROOT = Path(__file__).resolve().parent.parent
 
-app = FastAPI(title="Arabic WhatsApp AI assistant")
+app = FastAPI(title="Raddad: Arabic WhatsApp AI assistant")
+app.mount("/static", StaticFiles(directory=ROOT / "web"), name="static")
 agent = build_agent()
 if days := int(os.getenv("RETENTION_DAYS", "0")):
     agent.db.purge(days)

@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مساعد واتساب ذكي يرد على عملائك ويحجز المواعيد</title>
+<title>ردّاد | مساعد واتساب ذكي يرد على عملائك ويحجز المواعيد</title>
+<meta property="og:title" content="ردّاد: مساعد واتساب ذكي للعيادات والمتاجر">
+<meta name="theme-color" content="#0E3B3A">
 <meta name="description" content="مساعد واتساب بالعربي للعيادات والمتاجر: يرد من أسئلتك الشائعة، يحجز المواعيد، يتابع الطلبات، ويحوّل للموظف لما يحتاج، مع لوحة تحكم لصاحب النشاط.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230E3B3A'/%3E%3Cpath d='M9 13h14M9 19h9' stroke='%23F2B544' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="/static/logo.svg">
 <style>
 :root{
   --paper:#F1F4F2; --ink:#14201E; --teal:#0E3B3A; --teal-d:#082827; --teal-2:#175352; --teal-3:#1F6B67;
@@ -42,6 +44,8 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .hero::after{content:"";position:absolute;z-index:-1;width:720px;height:720px;border-radius:50%;inset-inline-end:-220px;top:-160px;background:radial-gradient(closest-side,rgba(242,181,68,.18),transparent)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
 .brand{min-height:44px;font-weight:700;color:var(--white);text-decoration:none;display:flex;align-items:center;gap:10px;font-size:18px}
+.wordmark{display:flex;flex-direction:column;font:700 30px/1 var(--display)}
+.wordmark small{font:500 12px/1.4 var(--body);color:rgba(255,255,255,.75);margin-top:2px}
 .bar nav{display:flex;gap:26px}
 .bar nav a{color:rgba(255,255,255,.88);text-decoration:none;font-size:15px;padding:10px 0}
 .bar nav a:hover{color:var(--white);text-decoration:underline;text-underline-offset:6px}
@@ -284,8 +288,8 @@ footer{padding:36px 0 44px;color:var(--muted);font-size:14px;display:flex;justif
   <div class="wrap">
     <div class="bar">
       <a class="brand" href="#top">
-        <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#F2B544"/><path d="M9 13h14M9 19h9" stroke="#0E3B3A" stroke-width="3" stroke-linecap="round"/></svg>
-        مساعد واتساب
+        <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4C16.5 4 4 15.2 4 29c0 7.4 3.6 14 9.3 18.6L11 60l13.2-6.6c2.5.6 5.1.9 7.8.9 15.5 0 28-11.2 28-25S47.5 4 32 4z" fill="#F2B544"/><path d="M38.5 17.5c1.6 6.2 1.2 13-1.6 18.6-2.9 5.8-8.6 9.6-15.4 10.4" fill="none" stroke="#0E3B3A" stroke-width="6" stroke-linecap="round"/><circle cx="43" cy="13" r="3.6" fill="#0E3B3A"/></svg>
+        <span class="wordmark">ردّاد<small>مساعد واتساب ذكي</small></span>
       </a>
       <nav aria-label="أقسام الصفحة">
         <a href="#what">المزايا</a><a href="#dash">لوحة التحكم</a><a href="#how">كيف يشتغل</a><a href="#plans">الباقات</a><a href="#faq">أسئلة</a>
@@ -537,7 +541,7 @@ footer{padding:36px 0 44px;color:var(--muted);font-size:14px;display:flex;justif
   <section class="block" id="contact" aria-labelledby="contact-h" style="padding-top:0">
     <div class="wrap">
       <div class="contact">
-        <h2 id="contact-h">تبي مساعد مثل هذا لنشاطك؟</h2>
+        <h2 id="contact-h">تبي ردّاد يرد على عملاء نشاطك؟</h2>
         <p>أرسل لنا نوع نشاطك وأكثر الأسئلة اللي توصلك، ونرجع لك بتجربة على أسئلتك أنت.</p>
         <div class="cta-row">
           <a class="btn btn-sun" href="#" data-placeholder="contact">تواصل معنا</a>
@@ -548,7 +552,7 @@ footer{padding:36px 0 44px;color:var(--muted);font-size:14px;display:flex;justif
   </section>
 </main>
 
-<footer class="wrap"><span>مساعد واتساب للعيادات والمتاجر</span><span>«عيادة لمسة» نشاط وهمي لأغراض العرض فقط.</span></footer>
+<footer class="wrap"><span><b style="color:var(--teal)">ردّاد</b>، مساعد واتساب للعيادات والمتاجر</span><span>«عيادة لمسة» نشاط وهمي لأغراض العرض فقط.</span></footer>
 
 <script>
 const $ = id => document.getElementById(id);
