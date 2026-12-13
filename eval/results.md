@@ -60,21 +60,25 @@ only on dev (200) + 200 out-of-scope utterances from MASSIVE **validation**. Hid
 - Week 4 (LLM tool calling + rewording) should go after the FAQ questions the hybrid now hands off unnecessarily.
 - Not tried: BGE-M3 (2.2 GB) and a cross-encoder reranker. That's next if a client's FAQ is larger.
 
-## Week 4: LLM router (built, not measured)
+## v1.1: cloud LLM router (13 Dec 2026)
 
-`app/llm_router.py` asks a local model (Ollama, qwen2.5:3b) to pick one tool (answer_faq / book / order / handoff)
-only for messages in the uncertain zone. It never writes the reply.
+`app/llm_router.py` asks a model to pick one tool (answer_faq / book / order / handoff) only for messages in the
+uncertain zone (FAQ score between 0.3 and 0.6). It never writes the reply: answers still come from `data/faq.json`
+or a tool, and an FAQ id the model invents becomes a handoff.
 
-**No accuracy number, on purpose.** On the CPU-only build machine a decision took 13–28 s, too slow for a fair
-measurement, so the router is built and unit-tested but **disabled by default pending hosted evaluation**
-(`USE_LLM_ROUTER=1` to try it).
+Model: `openai/gpt-oss-120b` on Groq's free tier (OpenAI-compatible API, temperature 0). Engine: TF-IDF (v0.1)
++ router, which is also what the live demo runs. **Nothing was tuned:** the router prompt and zone are the week-4
+defaults, and each set was run once. Rate-limited calls are retried; a call that still fails falls back to the engine's own decision.
 
-Spot check of 3 messages (not a measurement):
-- "تسوون بوتكس؟" → handoff ✅
-- "طلبت واقي شمس امس متى يوصلني" → order_status ✅. The order id it made up was rejected, and the customer was asked for the number.
-- One call timed out during model load.
+| Set | Engine | FAQ | Booking | Order | Handoff | All | Confident wrong |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| dev | TF-IDF + router | | | | | **175/200 (88%)** | 16 |
+| hidden | TF-IDF + router | | | | | **88/100** | **6** |
+| massive test (out of scope) | TF-IDF + router | – | – | – | 94/100 | **94/100** | 6 |
 
-`eval/tune_router.py` is ready for when it runs on a bigger machine or a hosted model.
+**Reading:** the router fixes most of what the fast engine was unsure about (hidden 78 → 88 against the same
+TF-IDF engine alone) and halves confident wrong answers (16 → 6). It hands slightly fewer off-topic messages to
+staff than the hybrid gate (94 vs 98). Not tried yet: router on top of the hybrid engine.
 
 ## History
 
@@ -84,6 +88,7 @@ Spot check of 3 messages (not a measurement):
 | 11 Dec | v0.1 tuned, threshold 0.35 | original 100 | 86/100 | tuned on the same questions: optimistic |
 | 11 Dec | v0.1 tuned | dev 200 / hidden 100 / massive 100 | 79% / 78% / 76% | week-2 baseline, above |
 | 12 Dec | hybrid (GATE-AraBert, w 0.7, gate 0.3) | dev / hidden / massive test | 80% / 77% / 98% | confident wrong on hidden 16 → 11 |
+| 13 Dec | TF-IDF + cloud LLM router (gpt-oss-120b, Groq) | dev / hidden / massive test | 88% / 88% / 94% | confident wrong on hidden 6 |
 | 11 Dec | n8n Code-node logic (run in Node, not inside n8n) | original 100 | 81/100 | |
 
 ## Not done yet

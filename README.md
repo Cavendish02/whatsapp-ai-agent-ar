@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <!-- LIVE_DEMO --> <a href="#run-it">Run it</a> · <a href="#results">Results</a> · <a href="#how-it-works">How it works</a> · <a href="eval/results.md">Full evaluation</a>
+  <a href="https://raddad-gamma.vercel.app"><b>Live demo</b></a> · <a href="#run-it">Run it</a> · <a href="#results">Results</a> · <a href="#how-it-works">How it works</a> · <a href="eval/results.md">Full evaluation</a>
 </p>
 
 | Desktop | Mobile |
@@ -35,16 +35,16 @@ The demo business, «عيادة لمسة», is **fictional** (a skincare clinic 
 ## Results
 Three test sets, 400 Arabic messages in total. Every number, source and error count is in [eval/results.md](eval/results.md).
 
-| Metric | v0.1 (TF-IDF) | **v1.0 (hybrid + gate)** |
-| --- | --- | --- |
-| **Hidden set** (100 questions, never tuned on) | 78 / 100 | **77 / 100** |
-| **Confident wrong answers** (hidden) | 16 | **11** |
-| Out-of-scope messages (Amazon MASSIVE ar-SA test) handed to a human | 76 / 100 | **98 / 100** |
-| Booking requests routed to the booking tool (hidden) | 15 / 15 | 15 / 15 |
-| Latency per message (laptop CPU) | <1 ms | ~15 ms |
-| Cost per message | $0 | $0 (runs locally, no API) |
+| Metric | v0.1 (TF-IDF) | v1.0 (hybrid + gate) | **v1.1 (TF-IDF + cloud LLM router), live demo** |
+| --- | --- | --- | --- |
+| **Hidden set** (100 questions, never tuned on) | 78 / 100 | 77 / 100 | **88 / 100** |
+| **Confident wrong answers** (hidden) | 16 | 11 | **6** |
+| Out-of-scope messages (Amazon MASSIVE ar-SA test) handed to a human | 76 / 100 | **98 / 100** | 94 / 100 |
+| Dev set (200, tuning allowed) | 158 / 200 | 160 / 200 | **175 / 200** |
+| Latency per message | <1 ms | ~15 ms (laptop CPU) | <1 ms, or one API call (~1 s) for uncertain messages |
+| Cost per message | $0 | $0 (runs locally) | $0 on Groq's free tier |
 
-v1.0 is not more accurate overall; it is **more careful**: fewer confident wrong answers, and almost every off-topic message goes to staff. Model and settings were chosen on dev + MASSIVE validation only.
+v1.0 was **more careful** rather than more accurate. v1.1 adds a cloud model (`openai/gpt-oss-120b` on Groq) that only picks a tool for messages the fast engine is unsure about: hidden accuracy 77 → **88**, confident wrong answers 11 → **6**. The reply text still always comes from the FAQ or a tool. The router prompt and zone were not tuned; hidden and MASSIVE test were run once.
 
 ## How it works
 ```
@@ -67,7 +67,7 @@ Voice note ─▶ faster-whisper (local) ─────────────
 - **Evaluation discipline.** Dev set (200) for tuning, a **hidden set (100) whose errors are never printed**, and 100 real out-of-scope utterances from Amazon MASSIVE ar-SA. CI fails if dev accuracy regresses.
 - **Arabic NLP.** Dialect-aware normalization (Gulf, Egyptian, Levantine, MSA), hybrid retrieval with an Arabic sentence-embedding model, and an "is this about the business?" gate trained on MASSIVE train.
 - **Answers are always the client's own text.** No model writes prices or policies, so nothing is invented.
-- **Tool calling.** Booking (slot filling) and order status as tools; an optional LLM router picks a tool for uncertain messages and never writes the reply (disabled by default pending hosted evaluation).
+- **Tool calling with a cloud LLM.** Booking (slot filling) and order status as tools. For messages the fast engine is unsure about, an LLM router (Groq, any OpenAI-compatible API, or local Ollama) picks one tool and **never writes the reply**. If the model is down or rate-limited, the engine falls back to its own decision.
 - **Human handoff.** Complaints, symptoms and low-confidence messages go to staff. With **Chatwoot** the conversation moves to the agents' queue with full history and the bot stays silent.
 - **n8n.** `n8n/whatsapp-assistant-api.workflow.json` calls this engine; `n8n/whatsapp-assistant.workflow.json` is a standalone version with the logic in one Code node.
 - **Security and privacy.** Meta signature check, duplicate-delivery protection, admin endpoints behind `ADMIN_TOKEN`, phone/email masking in logs, `RETENTION_DAYS` purge, CI with **gitleaks**.
@@ -87,7 +87,7 @@ pytest                                # tests
 python -m eval.run_eval               # dev / hidden / MASSIVE tables
 ```
 `ENGINE=tfidf` starts instantly with no model download. The default `ENGINE=hybrid` downloads GATE-AraBert (~540 MB) and MASSIVE train (~1 MB) on first start.
-**Deploy the public demo to Vercel:** `sh deploy/vercel/build.sh --prod` bundles only the page and `/chat` with the light engine (no webhooks or admin routes).
+**Deploy the public demo to Vercel:** `sh deploy/vercel/build.sh --prod` bundles only the page and `/chat` (no webhooks, admin or voice routes). It runs the light TF-IDF engine plus the cloud LLM router; set `GROQ_API_KEY` (sensitive), `USE_LLM_ROUTER=1` and `LLM_MODEL` as Vercel env vars. The live demo therefore runs a lighter engine than the hybrid one in the Results table.
 Or run `docker compose up` for the API and n8n. Deployment, WhatsApp test number and Chatwoot setup: [docs/deploy.md](docs/deploy.md).
 
 ## Author

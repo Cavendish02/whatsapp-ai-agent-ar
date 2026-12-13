@@ -74,12 +74,15 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
 
     if a.engine == "tfidf":
-        agent = Agent(KnowledgeBase(ROOT / "data" / "faq.json"), DB(":memory:"), threshold=a.threshold)
+        from app.engine import _router
+
+        agent = Agent(KnowledgeBase(ROOT / "data" / "faq.json"), DB(":memory:"), threshold=a.threshold,
+                      router=_router())
     else:
         from app.engine import build_agent
 
         agent = build_agent("hybrid", ":memory:")
-    print(f"engine = {a.engine}")
+    print(f"engine = {a.engine}" + (f" + LLM router ({agent.router.model})" if agent.router else ""))
     names = list(SETS) if a.set == "all" else [a.set]
     results = {n: evaluate(agent, load(n)) for n in names}
 
