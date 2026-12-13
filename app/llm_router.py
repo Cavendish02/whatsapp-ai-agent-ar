@@ -14,7 +14,7 @@ import json
 import os
 from dataclasses import dataclass
 
-import httpx
+from . import llm
 
 SYSTEM = """أنت موجّه رسائل لمساعد عيادة عناية بالبشرة ومتجرها الإلكتروني.
 مهمتك تختار أداة وحدة بس، وما تكتب رد للعميل.
@@ -48,10 +48,9 @@ class Decision:
 
 
 class LLMRouter:
-    def __init__(self, model: str | None = None, url: str | None = None, timeout: float = 180):
-        self.model = model or os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
-        self.url = url or os.getenv("OLLAMA_URL", "http://localhost:11434")
+    def __init__(self, timeout: float = 30):
         self.timeout = timeout
+        self.model = llm.model_name()
         self._memo: dict[tuple, Decision] = {}
 
     def decide(self, text: str, candidates: list[tuple[str, str]]) -> Decision:
@@ -60,29 +59,20 @@ class LLMRouter:
         if key in self._memo:
             return self._memo[key]
         listing = "\n".join(f"- {fid}: {q}" for fid, q in candidates)
-        body = {
-            "model": self.model,
-            "stream": False,
-            "options": {"temperature": 0, "num_ctx": 2048},
-            "messages": [
-                {"role": "system", "content": SYSTEM},
-                {"role": "user", "content": f"الأسئلة المرشحة:\n{listing}\n\nرسالة العميل: {text}"},
-            ],
-            "tools": _tools([c[0] for c in candidates]),
-        }
+        messages = [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": f"الأسئلة المرشحة:\n{listing}\n\nرسالة العميل: {text}"},
+        ]
         try:
-            r = httpx.post(f"{self.url}/api/chat", json=body, timeout=self.timeout)
-            r.raise_for_status()
-            msg = r.json()["message"]
-            calls = msg.get("tool_calls") or []
-            if calls:
-                f = calls[0]["function"]
-                args = f.get("arguments") or {}
+            out = llm.chat(messages, tools=_tools([c[0] for c in candidates]), timeout=self.timeout)
+            if out["tool_calls"]:
+                f = out["tool_calls"][0]
+                args = f["arguments"]
                 if isinstance(args, str):
                     args = json.loads(args or "{}")
                 d = Decision(f["name"], args, json.dumps(f, ensure_ascii=False))
             else:
-                d = Decision("handoff", {"reason": "no_tool_call"}, msg.get("content", ""))
+                d = Decision("handoff", {"reason": "no_tool_call"}, out["content"])
         except Exception as e:  # LLM down or bad output -> safe default
             d = Decision("handoff", {"reason": f"llm_error: {type(e).__name__}"})
         if d.tool == "answer_faq" and d.args.get("faq_id") not in {c[0] for c in candidates}:

@@ -132,7 +132,9 @@ class Agent:
             clear_out = p < lo_p or m.score < lo_s
             clear_in = p >= self.gate_min and m.score >= hi_s
             if not clear_out and not clear_in:
-                return self._llm_route(user_id, text, t, q, stateless)
+                routed = self._llm_route(user_id, text, t, q, stateless)
+                if routed is not None:
+                    return routed
 
         if p < self.gate_min:
             if not stateless:
@@ -145,10 +147,12 @@ class Agent:
         answer = rephrase(text, m.answer) if self.use_llm else m.answer
         return Reply(answer, "faq", score=m.score, faq_id=m.faq_id)
 
-    def _llm_route(self, user_id: str, text: str, t: str, q, stateless: bool) -> Reply:
+    def _llm_route(self, user_id: str, text: str, t: str, q, stateless: bool) -> Reply | None:
         scores = self.retriever.scores(text, q)
         top = sorted(scores, key=scores.get, reverse=True)[:5]
         d = self.router.decide(text, [(fid, self.kb.faqs[fid]["question"]) for fid in top])
+        if d.tool == "handoff" and str(d.args.get("reason", "")).startswith("llm_error"):
+            return None  # model unreachable or rate-limited: fall back to the normal engine decision
         if d.tool == "answer_faq":
             fid = d.args["faq_id"]
             return Reply(self.kb.faqs[fid]["answer"], "faq", score=scores[fid], faq_id=fid, tool="llm")

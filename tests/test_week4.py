@@ -53,8 +53,11 @@ def test_rules_still_win_before_the_router():
     assert a.router.calls == []
 
 
-def test_llm_down_defaults_to_handoff():
-    d = LLMRouter(url="http://127.0.0.1:9").decide("سؤال", [("hours", "متى تفتحون")])
+def test_llm_down_defaults_to_handoff(monkeypatch):
+    for k in ("GROQ_API_KEY", "LLM_API_KEY", "LLM_PROVIDER"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("OLLAMA_URL", "http://127.0.0.1:9")
+    d = LLMRouter(timeout=2).decide("سؤال", [("hours", "متى تفتحون")])
     assert d.tool == "handoff"
 
 
@@ -63,8 +66,31 @@ def test_invalid_faq_id_from_llm_becomes_handoff(monkeypatch):
         status_code = 200
         def raise_for_status(self): pass
         def json(self): return {"message": {"tool_calls": [{"function": {"name": "answer_faq", "arguments": {"faq_id": "made_up"}}}]}}
-    monkeypatch.setattr("app.llm_router.httpx.post", lambda *a, **k: R())
+    for k in ("GROQ_API_KEY", "LLM_API_KEY", "LLM_PROVIDER"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr("app.llm.httpx.post", lambda *a, **k: R())
     assert LLMRouter().decide("x", [("hours", "q")]).tool == "handoff"
+
+
+def test_cloud_provider_uses_openai_format(monkeypatch):
+    seen = {}
+
+    class R:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self): return {"choices": [{"message": {"tool_calls": [
+            {"function": {"name": "answer_faq", "arguments": '{"faq_id": "hours"}'}}]}}]}
+
+    def post(url, **k):
+        seen["url"], seen["auth"] = url, k["headers"]["Authorization"]
+        return R()
+
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.setattr("app.llm.httpx.post", post)
+    d = LLMRouter().decide("متى الدوام", [("hours", "متى تفتحون")])
+    assert d.tool == "answer_faq" and d.args["faq_id"] == "hours"
+    assert seen["url"].endswith("/chat/completions") and seen["auth"] == "Bearer test-key"
 
 
 def test_parse_audio_message():

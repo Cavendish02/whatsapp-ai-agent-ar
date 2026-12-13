@@ -38,3 +38,11 @@ class KnowledgeBase:
         best = int(sims.argmax())
         faq = self.faqs[self._ids[best]]
         return Match(faq["id"], faq["answer"], float(sims[best]))
+
+    def scores(self, text: str, q_emb=None) -> dict[str, float]:
+        """Best TF-IDF similarity per FAQ id (used by the LLM router to pick candidates)."""
+        sims = cosine_similarity(self._vec.transform([normalize(text)]), self._matrix)[0]
+        best: dict[str, float] = {}
+        for fid, s in zip(self._ids, sims):
+            best[fid] = max(best.get(fid, -1.0), float(s))
+        return best
