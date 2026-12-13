@@ -7,3 +7,5 @@ __pycache__/
 .wa-cache/
 eval/compare_results.jsonl
 .claude/
+.vercel-build/
+.vercel/
