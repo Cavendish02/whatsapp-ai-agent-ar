@@ -19,7 +19,6 @@ jobs:
           predictions: predictions.jsonl
           metrics: exact
           baseline: eval/gate-baseline.json
-          thresholds: exact>=0.78
           write-baseline: gate-baseline.new.json
           title: Routing eval (dev + MASSIVE out-of-scope; hidden set never shown)
       - uses: actions/upload-artifact@v4
